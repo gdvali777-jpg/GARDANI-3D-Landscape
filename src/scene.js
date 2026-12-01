@@ -184,19 +184,42 @@ async function buildNeighbourhood(ctx, yieldFn) {
   }
   const walls = new THREE.BufferGeometry(); walls.setAttribute('position', new THREE.Float32BufferAttribute(wallPos, 3)); walls.setAttribute('uv', new THREE.Float32BufferAttribute(wallUv, 2)); walls.setAttribute('color', new THREE.Float32BufferAttribute(wallCol, 3)); walls.computeVertexNormals();
   const roofs = new THREE.BufferGeometry(); roofs.setAttribute('position', new THREE.Float32BufferAttribute(roofPos, 3)); roofs.setAttribute('color', new THREE.Float32BufferAttribute(roofCol, 3)); roofs.computeVertexNormals();
-  // fix roof winding if pointing down
-  const n = roofs.attributes.normal; let down = 0; for (let i = 0; i < n.count; i += 3) if (n.getY(i) < 0) down++;
-  if (down > n.count / 6) { roofs.index = null; const pa = roofs.attributes.position.array; for (let i = 0; i < pa.length; i += 9) for (let k = 0; k < 3; k++) { const t = pa[i + 3 + k]; pa[i + 3 + k] = pa[i + 6 + k]; pa[i + 6 + k] = t; } roofs.computeVertexNormals(); }
+  // OSM rings wind both ways. Flip each downward roof triangle. A single flip of the
+  // whole buffer used to leave the other half culled.
+  const rn = roofs.attributes.normal;
+  const rp = roofs.attributes.position.array;
+  const rc = roofs.attributes.color.array;
+  for (let i = 0; i < rn.count; i += 3) {
+    if (rn.getY(i) >= 0) continue;
+    const o = i * 3;
+    for (let k = 0; k < 3; k++) {
+      const t = rp[o + 3 + k]; rp[o + 3 + k] = rp[o + 6 + k]; rp[o + 6 + k] = t;
+      const c = rc[o + 3 + k]; rc[o + 3 + k] = rc[o + 6 + k]; rc[o + 6 + k] = c;
+    }
+  }
+  roofs.attributes.position.needsUpdate = true;
+  roofs.attributes.color.needsUpdate = true;
+  roofs.computeVertexNormals();
   return { walls, roofs, tris };
 }
 
+function pushUp(out, color, y, ax, az, bx, bz, cx, cz) {
+  const ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+  if (ny < 0) { const tx = bx, tz = bz; bx = cx; bz = cz; cx = tx; cz = tz; }
+  out.pos.push(ax, y, az, bx, y, bz, cx, y, cz);
+  out.col.push(color.r, color.g, color.b, color.r, color.g, color.b, color.r, color.g, color.b);
+}
 function ribbon(line, w, y, color, out) {
   for (let i = 0; i < line.length - 1; i++) {
     const [x0, z0] = line[i], [x1, z1] = line[i + 1]; const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1; const nx = -dz / L * w / 2, nz = dx / L * w / 2;
     const v = [[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]];
-    for (const k of [0, 2, 1, 0, 3, 2]) { out.pos.push(v[k][0], y, v[k][1]); out.col.push(color.r, color.g, color.b); }
-    // round joint cap
-    const seg = 6; for (let s = 0; s < seg; s++) { const a0 = s / seg * Math.PI * 2, a1 = (s + 1) / seg * Math.PI * 2; for (const [x, z] of [[x1, z1], [x1 + Math.cos(a1) * w / 2, z1 + Math.sin(a1) * w / 2], [x1 + Math.cos(a0) * w / 2, z1 + Math.sin(a0) * w / 2]]) { out.pos.push(x, y, z); out.col.push(color.r, color.g, color.b); } }
+    pushUp(out, color, y, v[0][0], v[0][1], v[2][0], v[2][1], v[1][0], v[1][1]);
+    pushUp(out, color, y, v[0][0], v[0][1], v[3][0], v[3][1], v[2][0], v[2][1]);
+    const seg = 6;
+    for (let s = 0; s < seg; s++) {
+      const a0 = s / seg * Math.PI * 2, a1 = (s + 1) / seg * Math.PI * 2;
+      pushUp(out, color, y, x1, z1, x1 + Math.cos(a1) * w / 2, z1 + Math.sin(a1) * w / 2, x1 + Math.cos(a0) * w / 2, z1 + Math.sin(a0) * w / 2);
+    }
   }
 }
 

@@ -75,6 +75,18 @@ def main():
     def rnd(p):
         return [v for a in p for v in (round(a[0], 1), round(-a[1], 1))]
 
+    def ccw_scene(flat):
+        """Store building rings counter-clockwise in scene x/z so roofs face up."""
+        pts = list(zip(flat[0::2], flat[1::2]))
+        area = 0.0
+        for i, (x, z) in enumerate(pts):
+            x2, z2 = pts[(i + 1) % len(pts)]
+            area += x * z2 - x2 * z
+        if area < 0:
+            pts.reverse()
+            return [v for x, z in pts for v in (x, z)]
+        return flat
+
     def hsh(i):
         return int(hashlib.md5(str(i).encode()).hexdigest()[:6], 16) / 0xffffff
 
@@ -135,7 +147,7 @@ def main():
             if on_tower(ring):
                 skipped += 1
                 continue
-            out['buildings'].append({'h': height(t, e['id']), 'p': rnd(ring)})
+            out['buildings'].append({'h': height(t, e['id']), 'p': ccw_scene(rnd(ring))})
             nb += 1
         elif 'highway' in t and t['highway'] in roadw:
             out['roads'].setdefault(t['highway'], []).append(rnd(p))
