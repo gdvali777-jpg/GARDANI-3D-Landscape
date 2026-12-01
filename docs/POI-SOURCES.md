@@ -23,13 +23,17 @@ Minutes on the site are `max(1, round(straight-line metres × 1.3 / 80))`: the s
 | id | OSM | Coordinates | Straight line | Minutes | Names used |
 | --- | --- | --- | --- | --- | --- |
 | fresco | [way/223802508](https://www.openstreetmap.org/way/223802508) | 41.7882514, 44.8192224 (way centre) | 108 m | 2 | `name:ka` ფრესკო, `name:en` Fresco, `name:ru` Фреско. `shop=supermarket`. |
+| credo | [node/9759148913](https://www.openstreetmap.org/node/9759148913) | 41.790422, 44.818285 | 148 m | 2 | `name:ka` კრედო ბანკი, `name:en` Credo Bank, `name:ru` Кредо Банк. `amenity=bank`. The 2026-04-06 master plan marks one „ბანკი“ on this approach to the roundabout; Credo is the nearest named bank there. |
 | dada | [node/9779353685](https://www.openstreetmap.org/node/9779353685) | 41.7875225, 44.8199369 | 207 m | 3 | `name` / `name:ka` დადა, `name:en` Dada. No `name:ru`, so Russian uses Dada. `amenity=clinic`. |
 | kinder | [node/9774474651](https://www.openstreetmap.org/node/9774474651) | 41.7871793, 44.8204928 | 265 m | 4 | `name` only (`ბაგა ბაღი "ია"`). English and Russian use that same string. `amenity=kindergarten`. |
 | bus | [node/9709633800](https://www.openstreetmap.org/node/9709633800) | 41.7865052, 44.8204343 | 325 m | 5 | `name`, `name:en`. No `name:ru`, so Russian keeps the Georgian `name`. `highway=bus_stop`. |
-| metro | [node/437955651](https://www.openstreetmap.org/node/437955651) | 41.7913808, 44.8146252 | 415 m | 7 | `name:ka` ახმეტელის თეატრი, `name:en` Akhmeteli Theatre, `name:ru` Ахметелис театри. `station=subway`, network თბილისის მეტროპოლიტენი. Wikidata [Q2469715](https://www.wikidata.org/wiki/Q2469715). |
+| mall | [way/587717099](https://www.openstreetmap.org/way/587717099) | way centre, about 41.7898, 44.8134 | 368 m | 6 | OSM `name` სითი მოლი გლდანი, `name:en` City Mall Gldani. The master plan labels this „გლდანი მოლი“. |
+| metro | [node/437955651](https://www.openstreetmap.org/node/437955651) | 41.7913808, 44.8146252 | 415 m | 7 | `name:ka` ახმეტელის თეატრი, `name:en` Akhmeteli Theatre, `name:ru` Ахметелис театри. `station=subway`, network თბილისის მეტროპოლიტენი. Wikidata [Q2469715](https://www.wikidata.org/wiki/Q2469715). The master plan labels the same station and a 7-minute walk. |
 | school | [way/744599741](https://www.openstreetmap.org/way/744599741) | 41.7911309, 44.8236270 (way centre) | 473 m | 8 | `name:ka` №79 საჯარო სკოლა, `name:en` Public School #79, `name:ru` Публичная школа №79. `amenity=school`. |
 | liberty | [node/9794608324](https://www.openstreetmap.org/node/9794608324) | 41.7842627, 44.8252840 | 771 m | 13 | `name:ka` ლიბერთი, `name:en` Liberty, `name:ru` Либерти. `amenity=bank`. |
 
 The words “მეტროსადგური / metro station / станция метро” and “ავტობუსის გაჩერება / bus stop / остановка” are the OSM `station=subway` and `highway=bus_stop` tags, not extra places. Short map labels are shortened forms of those same names.
 
 Hisni’s Isani metro, School No. 87, the Isani bus stop, Evex, Aversi, Bank of Georgia, Carrefour, and Kindergarten No. 30 are removed. They are not these objects.
+
+The 2026-04-06 master plan also labels a pharmacy (აფთიაქი) on the walk toward the metro. OpenStreetMap has several named pharmacies in that block and the plan does not name the chain, so none of them was added.

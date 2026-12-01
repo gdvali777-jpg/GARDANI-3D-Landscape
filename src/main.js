@@ -83,9 +83,11 @@ const POI_ICON = {
 };
 const POIS = [
   { id: 'fresco', cat: 'shop', icon: 'S', x: 51, z: 95, ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско', short: { ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско' }, m: 108, src: 'osm' },
+  { id: 'credo', cat: 'bank', icon: '₾', x: -27, z: -145, ka: 'კრედო ბანკი', en: 'Credo Bank', ru: 'Кредо Банк', short: { ka: 'კრედო', en: 'Credo', ru: 'Кредо' }, m: 148, src: 'osm' },
   { id: 'dada', cat: 'health', icon: '+', x: 110, z: 175, ka: 'კლინიკა „დადა“', en: 'Dada', ru: 'Dada', short: { ka: 'დადა', en: 'Dada', ru: 'Dada' }, m: 207, src: 'osm' },
   { id: 'kinder', cat: 'kinder', icon: 'K', x: 156, z: 213, ka: 'ბაგა ბაღი „ია“', en: 'ბაგა ბაღი „ია“', ru: 'ბაგა ბაღი „ია“', short: { ka: 'ბაღი „ია“', en: 'ბაღი „ია“', ru: 'ბაღი „ია“' }, m: 265, src: 'osm' },
   { id: 'bus', cat: 'bus', icon: 'B', x: 151, z: 288, ka: 'ავტობუსის გაჩერება „ალექსი გობრონიძის ქუჩა #17“', en: 'Bus stop “Aleksi Gobronidze Street #17”', ru: 'Остановка «ალექსი გობრონიძის ქუჩა #17»', short: { ka: 'გობრონიძის #17', en: 'Gobronidze #17', ru: 'გობრონიძის #17' }, m: 325, src: 'osm' },
+  { id: 'mall', cat: 'shop', icon: 'S', x: -360, z: -75, ka: 'სითი მოლი გლდანი', en: 'City Mall Gldani', ru: 'City Mall Gldani', short: { ka: 'გლდანი მოლი', en: 'Gldani Mall', ru: 'City Mall' }, m: 368, src: 'osm' },
   { id: 'metro', cat: 'metro', icon: 'M', x: -331, z: -251, ka: 'მეტროსადგური „ახმეტელის თეატრი“', en: 'Akhmeteli Theatre metro station', ru: 'Станция метро «Ахметелис театри»', short: { ka: 'ახმეტელის თეატრი', en: 'Akhmeteli Theatre', ru: 'Ахметелис театри' }, m: 415, src: 'osm' },
   { id: 'school', cat: 'school', icon: '79', x: 416, z: -223, ka: '№79 საჯარო სკოლა', en: 'Public School #79', ru: 'Публичная школа №79', short: { ka: 'სკოლა №79', en: 'School #79', ru: 'Школа №79' }, m: 473, src: 'osm' },
   { id: 'liberty', cat: 'bank', icon: '₾', x: 554, z: 536, ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти', short: { ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти' }, m: 771, src: 'osm' },
