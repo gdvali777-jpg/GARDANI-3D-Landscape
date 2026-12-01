@@ -40,7 +40,7 @@ export const PROJECT = {
   map: {
     lat: 41.7864064,
     lng: 44.8206962,
-    google: 'https://maps.app.goo.gl/netTFqi4DqqbpUyJA',
+    google: 'https://maps.app.goo.gl/Jhi3RBRzhC81izEPA',
   },
   address: {
     ka: 'ალექსი გობრონიძის ქ. N6, გლდანი, თბილისი',

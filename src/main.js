@@ -206,7 +206,13 @@ function applyI18n() {
 }
 const MAPS_URL = PROJECT.map.google;
 function paintMapShare() {
-  $('#map-open')?.setAttribute('aria-label', t('googleMaps'));
+  const map = $('#map-open');
+  if (map) {
+    map.href = MAPS_URL;
+    map.target = '_blank';
+    map.rel = 'noopener';
+    map.setAttribute('aria-label', t('googleMaps'));
+  }
   $('#map-share-btn')?.setAttribute('aria-label', t('share'));
 }
 async function shareMap() {
