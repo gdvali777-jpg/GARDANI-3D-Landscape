@@ -2333,7 +2333,7 @@ async function startIsometry() {
 function startFallback() {
     app.classList.add('fallback'); app.classList.remove('scene-loading'); $('#loading').classList.add('done');
     state.view = 'block'; state.tower = PROJECT.block.id; showOnly('explorer'); renderCrumbs(); renderExplorer();
-    $('#explorer-body').insertAdjacentHTML('afterbegin', `<p class="placeholder">${t('webglOff')}</p><img class="fallback-plan" src="${BASE}plans/block3-typical-floor.webp" alt="${t('typeL')}" width="600" height="760"/>`);
+    $('#explorer-body').insertAdjacentHTML('afterbegin', `<p class="placeholder">${t('webglOff')}</p>`);
 }
 async function start3D(params, ctxP) {
   const quality = validQuality(params.get('quality'));

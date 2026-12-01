@@ -29,7 +29,7 @@ export function floorIsGreen(apartments, blockId, floor) {
   return floorBandState(apartments, blockId, floor) === 'free';
 }
 
-// Green is the header logo fill. public/brand/hisni-dark.png ("HISNI BY BIOGRAPI")
+// Green is the wordmark colour. The header is text, not a logo image.
 // is #8B9B46 on 75,361 pixels. The same RGB stays at 0.58 so the facade shows through.
 // Red is unchanged. Reserved, queue, not-for-sale and sold are not free.
 export const FLOOR_BAND_GREEN = 'rgba(139, 155, 70, 0.58)';
