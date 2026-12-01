@@ -855,19 +855,30 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
     z-index: 8;
     background: rgba(26, 17, 32, .28);
   }
+  #app:has(#apt-card:not([hidden])) #map-share,
+  #app:has(#apt-card:not([hidden])) #iso-pois,
+  #app:has(#apt-card:not([hidden])) #labels,
+  #app:has(#apt-card:not([hidden])) .floor-legend,
+  #app:has(#apt-card:not([hidden])) .map-meta {
+    display: none !important;
+  }
   .apt-card.sheet {
     z-index: 20;
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    top: calc(var(--top-stage) + var(--control-h) + 8px);
-    bottom: max(var(--bottom-stage), calc(env(safe-area-inset-bottom) + 8px));
+    background: #f8f6ee;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: none;
+    left: max(18px, env(safe-area-inset-left));
+    right: max(18px, env(safe-area-inset-right));
+    top: calc(var(--top-stage) + var(--control-h) + 16px);
+    bottom: calc(var(--bottom-stage) + 12px);
     width: auto;
-    max-height: calc(100dvh - var(--top-stage) - var(--control-h) - var(--bottom-stage) - 16px);
+    max-height: calc(100dvh - var(--top-stage) - var(--control-h) - var(--bottom-stage) - 28px);
     height: auto;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     overflow: hidden;
   }
-  .apt-card .sheet-head { flex: none; position: sticky; top: 0; z-index: 3; }
+  .apt-card .sheet-head { flex: none; position: sticky; top: 0; z-index: 3; background: #f8f6ee; }
   .apt-card .head-actions .x {
     width: 44px;
     height: 44px;
