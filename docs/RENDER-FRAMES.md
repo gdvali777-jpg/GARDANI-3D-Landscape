@@ -1,6 +1,6 @@
 # Render spinner frames
 
-The `?view=render` view is a frame-sequence spinner. It plays a list of stills, dragged left and right like a turntable, with an SVG backlight for each block and for each residential floor. The still shipped today (`hero`, the official ExtCam_04 full-tower daylight view) is a **stop-frame** only. It is not a 360° turn. Intermediate frames from the schematic Three.js model were not inserted: that model does not share the render camera, and putting it between the photographs would break the illusion.
+The `?view=render` view is a frame-sequence spinner. It plays a list of stills, dragged left and right like a turntable, with an SVG backlight for each block and for each residential floor. The still shipped today (`hero`, the official ExtCam_05 distant view of the whole tower) is a **stop-frame** only. It is not a 360° turn. Intermediate frames from the schematic Three.js model were not inserted: that model does not share the render camera, and putting it between the photographs would break the illusion.
 
 The viewer reads `public/data/render-frames.json`.
 
@@ -29,7 +29,7 @@ The viewer reads `public/data/render-frames.json`.
 Optional per-frame fields:
 
 - `mode: "night"` puts the frame in the night set (default is day).
-- Every screen opens on `hero` (ExtCam_04, 1920×1920). The polygon is the residential shaft, from under the crown to the podium roof. The copper podium and the trees are outside it. The street close-up stays in the gallery.
+- Every screen opens on `hero` (ExtCam_05, 1920×1080). The polygon is the residential shaft, from under the crown to the podium roof. The copper podium is outside it.
 - `floorK` bends the floor slicing: positive when the camera looks up from the ground (upper floors thinner, default 0.32), negative for aerial shots (`-0.2`).
 
 Trace the **facade only**, from the roof rim down to the podium. A polygon that includes the roof or the neighbours makes the floor bands land on the wrong pixels (this was the night-view bug fixed on 16.11.2026).
@@ -64,4 +64,4 @@ A script can then trace the block-ID regions into `blocks` polygons and, where a
 
 This is a hand trace, not a mask pass.
 
-**hero** (ExtCam_04_R3, source 4000×4000, web 1920×1920, street level). One residential shaft, block GD. The polygon is the window wall of the tower, under the dark crown and above the copper podium. `floorK` is a small positive value because the camera is near the street and the floors are close to even. Replace the trace when a real ID pass exists. Do not hand-edit prices, statuses, or apartment counts in this pipeline; the viewer reads those from `apartments.json`.
+**hero** (ExtCam_05_R2, source 5000×2812, web 1920×1080, distant elevated view). One residential shaft, block GD. The polygon is the window wall, under the crown and above the copper podium. `floorK` is 0 because the floors read evenly. Replace the trace when a real ID pass exists. Do not hand-edit prices, statuses, or apartment counts in this pipeline; the viewer reads those from `apartments.json`.

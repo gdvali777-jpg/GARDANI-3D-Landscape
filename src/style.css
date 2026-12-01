@@ -129,7 +129,7 @@ button { cursor: pointer; }
 .brand { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: var(--control-h); flex: none; margin-right: var(--space-2); line-height: 1.05; text-decoration: none; color: inherit; }
 .brand-name { font-weight: 700; font-size: 18px; letter-spacing: .04em; }
 .brand-sub { font-size: 10px; letter-spacing: .08em; opacity: .75; }
-.brand .logo, #loading .logo { height: 40px; width: auto; display: block; }
+.brand .logo, #loading .logo { height: 40px; width: auto; display: block; filter: drop-shadow(0 2px 8px rgba(26, 17, 32, .55)); }
 .header-nav, .block-picker { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .header-right { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }
 .back-list, #block-btn, #places-btn, .header-right .chip {
@@ -631,7 +631,7 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   }
   .header { flex-wrap: wrap; row-gap: var(--space-2); }
   .brand { margin-right: 0; }
-  .brand .logo { height: 30px; }
+  .brand .logo { height: 36px; }
   .header-right { gap: 6px; }
   #map-share { position: absolute; top: calc(100% + 6px); right: 0; }
   .header-right .chip:not(.lang):not(.icon-i) { padding: 0 var(--space-3); }

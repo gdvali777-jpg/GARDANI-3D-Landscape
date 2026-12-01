@@ -2,23 +2,23 @@
   "version": 2,
   "floorMin": 5,
   "floorMax": 37,
-  "note": "Hero still is ExtCam_04_R3, the full-tower daylight view. The polygon is the residential shaft in source pixels, from under the crown to the podium roof. The copper podium and the trees are outside it. See docs/RENDER-FRAMES.md.",
+  "note": "Hero still is ExtCam_05_R2, a distant view with the whole tower in frame. The polygon is the residential shaft from under the crown to the podium roof. See docs/RENDER-FRAMES.md.",
   "frames": [
     {
       "id": "hero",
-      "floorK": 0.08,
+      "floorK": 0,
       "roofLift": 0.02,
       "src": "renders/hero.webp",
       "small": "renders/hero-1280.webp",
       "thumb": "renders/hero-thumb.webp",
       "w": 1920,
-      "h": 1920,
+      "h": 1080,
       "stop": true,
       "placeholder": false,
-      "focal": [0.53, 0.46],
+      "focal": [0.43, 0.45],
       "label": { "ka": "საილუსტრაციო ხედი", "en": "Illustrative view", "ru": "Иллюстративный вид" },
       "blocks": {
-        "GD": [[811, 240], [1224, 240], [1224, 1574], [811, 1574]]
+        "GD": [[672, 108], [989, 108], [989, 876], [672, 876]]
       }
     }
   ]

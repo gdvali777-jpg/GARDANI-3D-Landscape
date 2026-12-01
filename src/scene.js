@@ -214,7 +214,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 2, 4000);
-  // Home camera. The landing still is the full-tower daylight view (renders/hero.webp).
+  // Home camera. The landing still is the distant full-tower view (renders/hero.webp).
   // Block I front left, IV on the right. Portrait phones keep the earlier south-west view.
   const HOME_WIDE = { pos: [261, 410, -338], look: [0, 45, 10] };
   const homeView = () => {
