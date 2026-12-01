@@ -9,6 +9,7 @@ What the plan fixes:
 - The site sits on the east side of that street, south of the roundabout. The pad in `public/data/context.json` follows that relationship. It is not a cadastral trace of every red vertex.
 - The residential floor plate stays the tower shaft, because the apartment outlines are drawn on that plate. The group is rotated 10° so the street face follows the mapped street. The podium is that plate, grown slightly, because the plan’s base is larger than the typical floor.
 - The east courtyard is the plan’s ეზო, labelled 2,800 m². The green patch and the handful of trees there are that courtyard, not a tree survey.
+- OpenStreetMap buildings whose footprint meets that pad (array entries 118 and 347 in the 1 Dec 2026 extract) are not drawn. Service, footway, and path lines that run inside the pad are cut out as well. The tower and podium in the model are the project, not those OSM shells.
 - A dotted walk runs north along the street, through the roundabout, to Akhmeteli Theatre metro. The plan labels that walk „7 წუთი მეტრო ახმეტელამდე“.
 
 Surroundings outside the site remain the OpenStreetMap extract. See `docs/POI-SOURCES.md` for the labelled places.
