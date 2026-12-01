@@ -58,6 +58,35 @@ test('the block close control stays inside the viewport', async ({ page }) => {
   expect(box.x + box.width).toBeLessThanOrEqual(vp.width + 0.5);
 });
 
+test('phone: the apartment close button stays clear of the header', async ({ page }, info) => {
+  test.skip(!phone(info), '768 and below');
+  await page.goto('/?apt=GD-20-226');
+  const close = page.locator('#apt-card [data-close]');
+  await expect(close).toBeVisible();
+  const place = await page.evaluate(() => {
+    const btn = document.querySelector('#apt-card [data-close]');
+    const r = btn.getBoundingClientRect();
+    const blockers = [...document.querySelectorAll('.header, #map-share, .crumbs, .header-nav')]
+      .map((el) => el.getBoundingClientRect().bottom);
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const card = document.querySelector('#apt-card').getBoundingClientRect();
+    return {
+      w: r.width,
+      h: r.height,
+      below: r.top >= Math.max(...blockers) - 1,
+      hit: hit?.closest?.('[data-close]') ? 'close' : (hit?.id || ''),
+      inView: card.bottom <= window.innerHeight + 1 && card.top >= 0,
+    };
+  });
+  expect(place.w).toBeGreaterThanOrEqual(44);
+  expect(place.h).toBeGreaterThanOrEqual(44);
+  expect(place.below).toBe(true);
+  expect(place.hit).toBe('close');
+  expect(place.inView).toBe(true);
+  await close.click();
+  await expect(page.locator('#apt-card')).toBeHidden();
+});
+
 test('the floor list stays available', async ({ page }) => {
   await page.goto('/?view=block&tower=GD');
   const floor = page.locator('#explorer .floor-grid button[data-floor="35"]');

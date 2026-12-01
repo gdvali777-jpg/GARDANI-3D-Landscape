@@ -356,6 +356,7 @@ function showOnly(panel) {
   $('#explorer').hidden = panel !== 'explorer';
   $('#filters').hidden = panel !== 'filters';
   $('#apt-card').hidden = panel !== 'apt';
+  $('#apt-backdrop').hidden = panel !== 'apt';
   $('#place-card').hidden = panel !== 'place';
   if (panel !== 'explorer') $('#explorer').classList.remove('is-collapsed');
   app.classList.toggle('side-sheet', panel === 'apt' || panel === 'filters');
@@ -1126,7 +1127,12 @@ function interiorSlides(a) {
 let interiorViewer = null;
 let shotPress = null;
 let suppressShotClick = false;
+let headSwipe = null;
 $('#apt-card').addEventListener('pointerdown', (e) => {
+  headSwipe = null;
+  if (matchMedia('(max-width: 768px)').matches && e.target.closest('.sheet-head') && !e.target.closest('button, a')) {
+    headSwipe = { x: e.clientX, y: e.clientY };
+  }
   suppressShotClick = false;
   if (!e.target.closest('.floor-view .floor-shot, .interior-view .floor-shot')) { shotPress = null; return; }
   shotPress = { x: e.clientX, y: e.clientY, dragged: false };
@@ -1135,11 +1141,18 @@ $('#apt-card').addEventListener('pointermove', (e) => {
   if (!shotPress) return;
   if (Math.hypot(e.clientX - shotPress.x, e.clientY - shotPress.y) > 10) shotPress.dragged = true;
 });
-$('#apt-card').addEventListener('pointerup', () => {
+$('#apt-card').addEventListener('pointerup', (e) => {
+  if (headSwipe) {
+    const dy = e.clientY - headSwipe.y;
+    const dx = e.clientX - headSwipe.x;
+    headSwipe = null;
+    if (dy > 56 && Math.abs(dy) > Math.abs(dx)) { closeApt(); return; }
+  }
   if (shotPress?.dragged) suppressShotClick = true;
   shotPress = null;
 });
-$('#apt-card').addEventListener('pointercancel', () => { shotPress = null; });
+$('#apt-card').addEventListener('pointercancel', () => { shotPress = null; headSwipe = null; });
+$('#apt-backdrop')?.addEventListener('click', () => closeApt());
 function shotWasDrag() {
   const dragged = suppressShotClick;
   suppressShotClick = false;
