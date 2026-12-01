@@ -39,6 +39,14 @@ test('maps link, places name, and block wording stay', async ({ page }) => {
   await expect(map).toHaveAttribute('target', '_blank');
   await expect(map).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#places-btn')).toHaveText('ინფრასტრუქტურა');
+  await page.locator('#places-btn').click();
+  await page.locator('#places-list-toggle').click();
+  const places = page.locator('#places-list');
+  await expect(places).toContainText('ახმეტელის თეატრი');
+  await expect(places).toContainText('გობრონიძის');
+  await expect(places).not.toContainText('ისანი');
+  await expect(places).not.toContainText('კარფურ');
+  await expect(places).not.toContainText('ევექს');
   await page.locator('#block-btn').click();
   await page.locator('#block-menu button[data-block="GD"]').click();
   await expect(page.locator('#explorer')).toContainText('სართული');

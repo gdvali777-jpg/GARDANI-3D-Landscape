@@ -70,8 +70,8 @@ window.addEventListener('unhandledrejection', (event) => {
   recoverChunk();
 });
 
-// Points of interest. Coordinates: local metres (x east, z south) from the OSM snapshot.
-// Walking times for metro/school are the client's figures; others = straight-line × 1.3 at 80 m/min (approx.).
+// Points of interest near Gardani. Local metres are x east, z south of PROJECT.map.
+// Names, OSM ids, and the walking-time method are in docs/POI-SOURCES.md.
 const POI_ICON = {
   metro: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M8 20V8h2.4l3.6 6.2L17.6 8H20v12h-2.1v-7.2L14.6 20h-1.2l-3.3-7.2V20H8z"/></svg>',
   school: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M14 7 6 11l8 4 8-4-8-4zm-6 6.2V18c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.8l-6 3-6-3z"/></svg>',
@@ -82,14 +82,13 @@ const POI_ICON = {
   bank: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M14 7 7 11v1.4h14V11L14 7zm-5.2 4.2V18H11v-6.8H8.8zm4.1 0V18h2.2v-6.8h-2.2zm4.2 0V18H19v-6.8h-2zm-9 7.2h12.2V20H8.1v-1.6z"/></svg>',
 };
 const POIS = [
-  { id: 'metro', cat: 'metro', icon: 'M', x: 151, z: -82, ka: 'მეტროსადგური „ისანი“', en: 'Isani metro station', ru: 'Станция метро «Исани»', short: { ka: 'მეტრო ისანი', en: 'Isani metro', ru: 'Метро Исани' }, ska: 'მეტრო', sen: 'Metro', min: 2, src: 'client' },
-  { id: 'school', cat: 'school', icon: '87', x: -120, z: -140, ka: 'ვაჟა-ფშაველას სახ. №87 საჯარო სკოლა', en: 'Public School No. 87 (Vazha-Pshavela)', ru: 'Публичная школа №87 им. Важи-Пшавелы', short: { ka: 'სკოლა №87', en: 'School No. 87', ru: 'Школа №87' }, ska: 'სკოლა', sen: 'School', min: 2, src: 'client' },
-  { id: 'bus', cat: 'bus', icon: 'B', x: 154, z: -66, ka: 'ავტობუსის გაჩერება „მ/ს ისანი“', en: 'Bus stop “M/S Isani”', ru: 'Остановка «м. Исани»', short: { ka: 'გაჩერება ისანი', en: 'Isani bus stop', ru: 'Остановка Исани' }, ska: 'ავტობუსი', sen: 'Bus stop', m: 167 },
-  { id: 'evex', cat: 'health', icon: '+', x: -172, z: -13, ka: 'პოლიკლინიკა „ევექსი“', en: 'Evex Polyclinic', ru: 'Поликлиника Evex', short: { ka: 'ევექსი', en: 'Evex', ru: 'Evex' }, m: 173 },
-  { id: 'aversi', cat: 'health', icon: '+', x: 164, z: 134, ka: 'ავერსის კლინიკა', en: 'Aversi Clinic', ru: 'Клиника Aversi', short: { ka: 'ავერსი', en: 'Aversi', ru: 'Aversi' }, m: 212 },
-  { id: 'bog', cat: 'bank', icon: '₾', x: 245, z: -76, ka: 'საქართველოს ბანკი', en: 'Bank of Georgia', ru: 'Банк Грузии', short: { ka: 'საქ. ბანკი', en: 'Bank of Georgia', ru: 'Банк Грузии' }, m: 256 },
-  { id: 'carrefour', cat: 'shop', icon: 'S', x: 249, z: 330, ka: 'კარფური მარკეტი', en: 'Carrefour Market', ru: 'Carrefour Market', short: { ka: 'კარფური', en: 'Carrefour', ru: 'Carrefour' }, m: 413 },
-  { id: 'kinder', cat: 'kinder', icon: 'K', x: 323, z: 618, ka: 'ბაგა-ბაღი №30', en: 'Kindergarten No. 30', ru: 'Детский сад №30', short: { ka: 'ბაღი №30', en: 'Kinder. No. 30', ru: 'Сад №30' }, m: 698 },
+  { id: 'bus', cat: 'bus', icon: 'B', x: -22, z: -11, ka: 'ავტობუსის გაჩერება „ალექსი გობრონიძის ქუჩა #17“', en: 'Bus stop “Aleksi Gobronidze Street #17”', ru: 'Остановка «ალექსი გობრონიძის ქუჩა #17»', short: { ka: 'გობრონიძის #17', en: 'Gobronidze #17', ru: 'გობრონიძის #17' }, m: 24, src: 'osm' },
+  { id: 'kinder', cat: 'kinder', icon: 'K', x: -17, z: -85, ka: 'ბაგა ბაღი „ია“', en: 'ბაგა ბაღი „ია“', ru: 'ბაგა ბაღი „ია“', short: { ka: 'ბაღი „ია“', en: 'ბაღი „ია“', ru: 'ბაღი „ია“' }, m: 87, src: 'osm' },
+  { id: 'dada', cat: 'health', icon: '+', x: -63, z: -123, ka: 'კლინიკა „დადა“', en: 'Dada', ru: 'Dada', short: { ka: 'დადა', en: 'Dada', ru: 'Dada' }, m: 139, src: 'osm' },
+  { id: 'fresco', cat: 'shop', icon: 'S', x: -122, z: -204, ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско', short: { ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско' }, m: 238, src: 'osm' },
+  { id: 'liberty', cat: 'bank', icon: '₾', x: 381, z: 237, ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти', short: { ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти' }, m: 449, src: 'osm' },
+  { id: 'school', cat: 'school', icon: '79', x: 243, z: -522, ka: '№79 საჯარო სკოლა', en: 'Public School #79', ru: 'Публичная школа №79', short: { ka: 'სკოლა №79', en: 'School #79', ru: 'Школа №79' }, m: 576, src: 'osm' },
+  { id: 'metro', cat: 'metro', icon: 'M', x: -504, z: -550, ka: 'მეტროსადგური „ახმეტელის თეატრი“', en: 'Akhmeteli Theatre metro station', ru: 'Станция метро «Ахметелис театри»', short: { ka: 'ახმეტელის თეატრი', en: 'Akhmeteli Theatre', ru: 'Ахметелис театри' }, m: 746, src: 'osm' },
 ];
 POIS.forEach((p) => { if (p.min == null) p.min = Math.max(1, Math.round((p.m * 1.3) / 80)); });
 
