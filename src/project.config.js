@@ -1,4 +1,4 @@
-// Gardani by Biograpi Living. Hisni numbers do not live in the rest of the app.
+// Gardani by Biograpi Living. Measurements and wording for the site live in this file.
 // Heights and counts are from the info card, the SA sheet and the sales brochure.
 // Office and commercial space are labels only: there is no unit inventory for them.
 

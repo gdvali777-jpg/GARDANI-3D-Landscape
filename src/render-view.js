@@ -150,7 +150,7 @@ export async function createRenderView(opts) {
     return list.length ? list : allFrames.filter((f) => (f.mode || 'day') === 'day' && f.id !== 'view-04' && f.only !== 'narrow');
   };
   let frames = pickFrames();
-  const QUICK_KEY = 'hisni-quick-filter';
+  const QUICK_KEY = 'gardani-quick-filter';
   let quickOpen = true;
   try { quickOpen = sessionStorage.getItem(QUICK_KEY) !== 'closed'; } catch { quickOpen = true; }
   const fade = document.querySelector('#render-fade');

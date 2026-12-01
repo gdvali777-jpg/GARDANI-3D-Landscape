@@ -253,7 +253,7 @@ function paintViewToggle() {
   toggle.setAttribute('aria-pressed', String(to3d));
 }
 $('#lang').addEventListener('click', () => { setLang(getLang() === 'ka' ? 'en' : 'ka'); applyI18n(); syncHistory(); track('language', { lang: getLang() }); });
-const INTRO_KEY = 'hisni-intro';
+const INTRO_KEY = 'gardani-intro';
 function introCollapsedDefault() {
   const saved = sessionStorage.getItem(INTRO_KEY);
   if (saved === 'collapsed' || saved === 'open') return saved === 'collapsed';
@@ -422,14 +422,14 @@ function syncHistory() {
   const d = depthNow();
   const here = location.pathname + location.search;
   const blockNow = state.filters?.block || '';
-  if (!seeded) { history.replaceState({ hisni: d, render: renderMode, block: blockNow }, '', url); seeded = true; histDepth = d; seedDepth = d; pushed = 0; histRender = renderMode; histBlock = blockNow; return; }
+  if (!seeded) { history.replaceState({ gardani: d, render: renderMode, block: blockNow }, '', url); seeded = true; histDepth = d; seedDepth = d; pushed = 0; histRender = renderMode; histBlock = blockNow; return; }
   if (here === url) { histDepth = d; histRender = renderMode; histBlock = blockNow; return; }
   const crossing = histRender !== renderMode;
   const blockChanged = blockNow !== histBlock;
   // Choosing a block is a step you can go back from. Clearing it replaces this entry so ?block= does not reopen.
   const blockStep = blockChanged && !!blockNow;
-  if (crossing || d > histDepth || blockStep) { history.pushState({ hisni: d, render: renderMode, block: blockNow }, '', url); pushed += 1; }
-  else history.replaceState({ hisni: d, render: renderMode, block: blockNow }, '', url);
+  if (crossing || d > histDepth || blockStep) { history.pushState({ gardani: d, render: renderMode, block: blockNow }, '', url); pushed += 1; }
+  else history.replaceState({ gardani: d, render: renderMode, block: blockNow }, '', url);
   histDepth = d;
   histRender = renderMode;
   histBlock = blockNow;
@@ -482,11 +482,11 @@ function seedHistory() {
   }
   state.view = 'intro'; state.tower = null; state.floor = null; state.apt = null;
   state.filters.block = null;
-  history.replaceState({ hisni: 0, render: renderMode, block: '' }, '', urlForState());
+  history.replaceState({ gardani: 0, render: renderMode, block: '' }, '', urlForState());
   for (const step of steps) {
     state.view = step.view; state.tower = step.tower; state.floor = step.floor; state.apt = step.apt;
     state.filters.block = step.block || null;
-    history.pushState({ hisni: depthNow(), render: renderMode, block: step.block || '' }, '', urlForState());
+    history.pushState({ gardani: depthNow(), render: renderMode, block: step.block || '' }, '', urlForState());
   }
   Object.assign(state, target);
   state.filters.block = savedBlock;
@@ -568,7 +568,7 @@ window.addEventListener('popstate', () => {
   }
   fromPop = true;
   applyHistoryUrl();
-  histDepth = typeof history.state?.hisni === 'number' ? history.state.hisni : depthNow();
+  histDepth = typeof history.state?.gardani === 'number' ? history.state.gardani : depthNow();
   histBlock = state.filters?.block || '';
   histRender = renderMode;
   pushed = Math.max(0, histDepth - seedDepth);
@@ -604,8 +604,8 @@ function requestCloseTour() {
   tourPushed = false;
   tourClosing = false;
   hideTour();
-  // Replace the tour entry. history.back() can leave hisni.biograpi.ge when the previous entry is biograpi.ge.
-  history.replaceState({ ...(history.state || {}), tour: 0, hisni: depthNow(), render: renderMode }, '', urlForState());
+  // Replace the tour entry. history.back() can leave the site when the previous entry is biograpi.ge.
+  history.replaceState({ ...(history.state || {}), tour: 0, gardani: depthNow(), render: renderMode }, '', urlForState());
 }
 function openTour(n) {
   const view = [1, 2, 3].includes(+n) ? +n : 1;
@@ -618,7 +618,7 @@ function openTour(n) {
   if (!tourOpen) {
     tourOpen = true;
     tourClosing = false;
-    history.pushState({ ...(history.state || {}), hisni: typeof histDepth === 'number' ? histDepth : 0, tour: view }, '', location.href);
+    history.pushState({ ...(history.state || {}), gardani: typeof histDepth === 'number' ? histDepth : 0, tour: view }, '', location.href);
     tourPushed = true;
   }
   const job = tourChain.then(async () => {
@@ -629,7 +629,7 @@ function openTour(n) {
     tourReady = true;
     status.hidden = true;
   }).catch((e) => {
-    console.warn('[hisni] 360 tour', e);
+    console.warn('[gardani] 360 tour', e);
     if (!tourOpen) return;
     status.hidden = false;
     status.textContent = t('tourFail');
@@ -1953,7 +1953,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function showHint() {
-  if (localStorage.getItem('hisni-hint')) return;
+  if (localStorage.getItem('gardani-hint')) return;
   const h = $('#hint'); h.hidden = false;
   state.scene?.request();
   let closed = false;
@@ -1961,7 +1961,7 @@ function showHint() {
     if (closed) return;
     closed = true;
     h.hidden = true;
-    localStorage.setItem('hisni-hint', '1');
+    localStorage.setItem('gardani-hint', '1');
     state.scene?.request();
     document.removeEventListener('pointerdown', onDoc, true);
   };
@@ -2308,9 +2308,9 @@ async function boot() {
   renderShell();
   if (params.get('filters') === '1') {
     showOnly('filters'); renderFilters();
-    history.replaceState({ hisni: histDepth }, '', urlForState());
+    history.replaceState({ gardani: histDepth }, '', urlForState());
   }
-  window.__gardani = window.__hisni = window.__gardani || { state };
+  window.__gardani = window.__gardani || { state };
   window.__gardani.droneFor = (block, floor) => photosFor(droneIndex, block, floor);
   track('page_view', { view: renderMode ? 'render' : state.view, lang: getLang() });
   lastViewKey = viewKey();
@@ -2320,7 +2320,7 @@ async function boot() {
     markChunksReady();
   } catch (e) {
     if (isChunkError(e)) { recoverChunk(); return; }
-    if (!renderMode) { console.warn('[hisni] 3d unavailable', e); startFallback(); }
+    if (!renderMode) { console.warn('[gardani] 3d unavailable', e); startFallback(); }
   }
 }
 async function startIsometry() {
@@ -2395,7 +2395,7 @@ async function start3D(params, ctxP) {
       else { tip.textContent = towerName(hit.id); if (state.view === 'towers' || state.view === 'intro') S.highlightTower(hit.id); }
     },
   });
-  state.scene = S; window.__gardani = window.__hisni = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
+  state.scene = S; window.__gardani = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
   paintIsoPois();
   makeLabels(S);
   const needle = $('#needle');

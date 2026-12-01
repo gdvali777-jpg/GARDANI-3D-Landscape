@@ -203,7 +203,7 @@ function ribbon(line, w, y, color, out) {
 const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 0)));
 export async function createScene(container, ctx, { weak = false, onPick, onHover, onProgress, onRangeSwipe, apartments = [] } = {}) {
   let _t = performance.now(); const DBG = location.search.includes('debug');
-  const step = async (p) => { if (DBG) console.log('[hisni] step', p, Math.round(performance.now() - _t)); onProgress?.(p); await idle(); _t = performance.now(); };
+  const step = async (p) => { if (DBG) console.log('[gardani] step', p, Math.round(performance.now() - _t)); onProgress?.(p); await idle(); _t = performance.now(); };
   const renderer = new THREE.WebGLRenderer({ antialias: !weak, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, weak ? 1.25 : 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -280,7 +280,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   if (patches.length) { const pm = new THREE.Mesh(mergeGeos(patches), new THREE.MeshStandardMaterial({ color: 0x82975e, roughness: 1 })); layers.project.add(pm); projectDress.push(pm); }
 
   // One residential shaft. The base under floor 5 is unlabeled. Commercial and office are text labels only.
-  // Hisni towers stand out: window facade and a slab edge on each floor.
+  // The tower stands out: window facade and a slab edge on each floor.
   // Availability is a green or red tint over that facade. Context buildings stay plain.
   const BAND_GREEN = 0x8b9b46;
   const BAND_RED = 0xd22a24;
@@ -1431,7 +1431,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
       if (moving) { updateLabels(false); labelsDirty = true; }
       else if (labelsDirty) { updateLabels(true); labelsDirty = false; }
       needs = false;
-      window.__hisniStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled };
+      window.__gardaniStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), shadows: renderer.shadowMap.enabled };
     } else if (labelsDirty) { updateLabels(true); labelsDirty = false; }
   }
   document.fonts?.ready?.then(() => request());
@@ -1876,7 +1876,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
       request();
     },
     toggleRotate() { autoRotate = !autoRotate; return autoRotate; },
-    stats: () => ({ ...window.__hisniStats, neighbourTris: nb.tris, trees: tp.length }),
+    stats: () => ({ ...window.__gardaniStats, neighbourTris: nb.tris, trees: tp.length }),
     towerLabelPos: (id) => towers.get(id).label,
   };
 }

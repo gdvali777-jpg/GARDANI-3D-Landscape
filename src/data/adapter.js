@@ -7,14 +7,14 @@
  *
  * Later, live status/price will come READ-ONLY from Bitrix24 CRM (crm.biograpi.ge).
  * Do NOT call Bitrix from the browser and never ship a webhook/token to the client.
- * Recommended: a small server route on biograpi.ge (e.g. Nuxt server/api/hisni/inventory.get.ts)
+ * Recommended: a small server route on biograpi.ge (e.g. Nuxt server/api/gardani/inventory.get.ts)
  * that reads Bitrix with a server-side secret, caches 30–60 s and returns:
  *   [{ "id": "B3-12-05", "status": "available" | "reserved" | "queue" | "sold" | "nfs", "price_usd": 123000 }]
  * Then set INVENTORY.mode = 'api' and INVENTORY.url to that route (or pass ?inventory=<url>).
  */
 export const INVENTORY = {
   mode: 'static',                    // 'static' (sample data) | 'api' (live, read-only)
-  url: '/api/hisni/inventory',       // placeholder — nothing is deployed here yet
+  url: '/api/gardani/inventory',       // placeholder — nothing is deployed here yet
   refreshMs: 60000,
 };
 
@@ -52,7 +52,7 @@ export async function loadApartments(base = import.meta.env.BASE_URL) {
   doc.apartments.forEach((a) => { a.type = types.get(a.type_key); a.area = a.area_m2 ?? a.type.area_m2; a.facing = 'orientation' in a ? a.orientation : a.type.orientation; a.slotR = a.slot ?? a.type.slot; if (!a.outline && a.type?.outline) a.outline = a.type.outline; });
   const override = new URLSearchParams(location.search).get('inventory');
   if (INVENTORY.mode === 'api' || override) {
-    try { await applyLive(doc, override || INVENTORY.url); } catch (e) { console.warn('[hisni] live inventory unavailable, using sample data', e); }
+    try { await applyLive(doc, override || INVENTORY.url); } catch (e) { console.warn('[gardani] live inventory unavailable, using sample data', e); }
   }
   return doc;
 }
@@ -80,7 +80,7 @@ export async function submitLead(payload) {
     phone: payload.phone || '',
   };
   if (!LEAD.url) {
-    console.info('[hisni] lead form not sent (LEAD.url empty)', { apartment_id: body.apartment_id });
+    console.info('[gardani] lead form not sent (LEAD.url empty)', { apartment_id: body.apartment_id });
     return { ok: false, stub: true, reason: 'unconfigured' };
   }
   try {

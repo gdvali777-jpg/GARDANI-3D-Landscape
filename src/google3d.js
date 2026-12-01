@@ -15,8 +15,8 @@ import { loadApartments } from './data/adapter.js';
 const ORIGIN = [41.6858861, 44.8381523];
 const LOGO = 'https://maps.gstatic.com/mapfiles/api-3/images/google_white5.png';
 const ROOT_PATH = '/v1/3dtiles/root.json';
-const CACHE_KEY = 'hisni-g3d-root-v1';
-const THROTTLE_KEY = 'hisni-g3d-until';
+const CACHE_KEY = 'gardani-g3d-root-v1';
+const THROTTLE_KEY = 'gardani-g3d-until';
 const THROTTLE_MS = 20_000;
 const SESSION_MS = 2 * 60 * 60 * 1000;
 const BOT = /googlebot|bingbot|baiduspider|yandexbot|duckduckbot|slurp|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|petalbot|bytespider|headlesschrome/i;
@@ -32,7 +32,7 @@ const attribText = document.querySelector('#attrib-text');
 const stats = { rootRequests: 0, bytes: 0, errorStatus: 0, errorText: '', fps: 0, mode: 'osm', settled: false, hits: 0, visible: 0 };
 let frames = 0;
 setInterval(() => { stats.fps = frames; frames = 0; }, 1000);
-window.__hisniGoogle3d = stats;
+window.__gardaniGoogle3d = stats;
 
 function redact(value) {
   return String(value ?? '').replace(/([?&]key=)[^&\s"'<>]*/gi, '$1REDACTED');
