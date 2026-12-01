@@ -588,7 +588,7 @@ function paintTourChrome() {
   const close = $('#tour-close');
   if (close) close.textContent = t('close');
   const sw = dlg.querySelector('.tour-switch');
-  if (sw) sw.innerHTML = [1, 2, 3].map((n) => `<button type="button" data-tour-switch="${n}" aria-pressed="${n === tourView}">${t('tourScene')} ${n}</button>`).join('');
+  if (sw) sw.innerHTML = [1, 2].map((n) => `<button type="button" data-tour-switch="${n}" aria-pressed="${n === tourView}">${t('tourScene')} ${n}</button>`).join('');
   const status = dlg.querySelector('.tour-status');
   if (status && !status.hidden && !tourMod) status.textContent = t('tourFail');
 }
@@ -608,7 +608,7 @@ function requestCloseTour() {
   history.replaceState({ ...(history.state || {}), tour: 0, hisni: depthNow(), render: renderMode }, '', urlForState());
 }
 function openTour(n) {
-  const view = [1, 2, 3].includes(+n) ? +n : 1;
+  const view = [1, 2].includes(+n) ? +n : 1;
   tourView = view;
   const dlg = $('#tour');
   paintTourChrome();

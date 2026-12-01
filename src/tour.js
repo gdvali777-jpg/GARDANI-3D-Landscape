@@ -1,8 +1,9 @@
-// Tiles copied from gdvali777-jpg/HISNI-360 (v1, v2, v3) and saved as WebP.
-// Three multires cube panoramas. Nothing is loaded from hisni.biograpi.ge.
+// Gardani panoramas from GARDANI-360 (gardani1, gardani2). Read from that site.
+// The tiles are not copied into this repository. Pannellum itself stays local.
 const BASE = import.meta.env.BASE_URL;
-export const TOUR_VIEWS = [1, 2, 3];
-export const tourThumb = (n) => `${BASE}tour/thumbs/v${n}.webp`;
+const TOUR_ORIGIN = 'https://gardani.biograpi.ge/';
+export const TOUR_VIEWS = [1, 2];
+export const tourThumb = (n) => `${TOUR_ORIGIN}gardani${n}/fallback/f.jpg`;
 
 let viewer = null;
 let sizeWatch = null;
@@ -45,13 +46,13 @@ function scene(n) {
   return {
     type: 'multires',
     multiRes: {
-      basePath: `${BASE}tour/v${n}`,
+      basePath: `${TOUR_ORIGIN}gardani${n}`,
       path: '/%l/%s%y_%x',
       fallbackPath: '/fallback/%s',
-      extension: 'webp',
+      extension: 'jpg',
       tileResolution: 512,
       maxLevel: 4,
-      cubeResolution: 3072,
+      cubeResolution: 3816,
     },
     hfov: 100,
   };
