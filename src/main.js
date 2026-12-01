@@ -833,30 +833,39 @@ function toggleStatus(s) {
   $(`#explorer [data-status="${s}"]`)?.focus();
 }
 
+// Boot paints the card and the floor list, then the render view paints them again.
+// Assigning the same markup detaches the call button and the last apartment row
+// while a tap or a smoke check is still using them.
+const paintedHtml = new WeakMap();
+function writeHtml(el, html) {
+  if (paintedHtml.get(el) === html) return;
+  paintedHtml.set(el, html);
+  el.innerHTML = html;
+}
 function renderExplorer() {
   const el = $('#explorer-body'); if (!state.doc || !el) return;
-  if (state.view === 'intro') { el.innerHTML = ''; return; }
+  if (state.view === 'intro') { writeHtml(el, ''); return; }
   if (state.view === 'towers') {
     const hint = t('chooseTowerHint');
     const sub = hint && hint !== t('chooseTower') ? `<p>${hint}</p>` : '';
-    el.innerHTML = `<p class="eyebrow">${t('towers')}</p><h2>${t('chooseTower')}</h2>${sub}
-      <div class="tower-list">${state.doc.blocks.map((b) => `<button data-tower="${b.id}" class="${b.has_data ? 'has-data' : 'is-soon'}"><strong>${b.id}</strong><small>${b.has_data ? `${freeCount(b.id)}<br>${t('avail')}` : t('soon')}</small></button>`).join('')}</div>`;
+    writeHtml(el, `<p class="eyebrow">${t('towers')}</p><h2>${t('chooseTower')}</h2>${sub}
+      <div class="tower-list">${state.doc.blocks.map((b) => `<button data-tower="${b.id}" class="${b.has_data ? 'has-data' : 'is-soon'}"><strong>${b.id}</strong><small>${b.has_data ? `${freeCount(b.id)}<br>${t('avail')}` : t('soon')}</small></button>`).join('')}</div>`);
   } else if (state.view === 'block' && state.roof) {
-    el.innerHTML = roofPanel();
+    writeHtml(el, roofPanel());
   } else if (state.view === 'block') {
     const b = state.doc.blocks.find((x) => x.id === state.tower);
-    if (!b.has_data) { el.innerHTML = `<p class="eyebrow">${towerName(b.id)}</p><h2>${towerName(b.id)} · ${b.floors} ${t('floorsN')}</h2><p>${t('noData')}</p>`; return; }
+    if (!b.has_data) { writeHtml(el, `<p class="eyebrow">${towerName(b.id)}</p><h2>${towerName(b.id)} · ${b.floors} ${t('floorsN')}</h2><p>${t('noData')}</p>`); return; }
     const [f0, f1] = state.doc.meta.residential_floors; const floors = []; for (let f = f1; f >= f0; f--) floors.push(f);
     const blockApts = state.doc.apartments.filter((a) => a.block === b.id);
     const sts = [...state.filters.statuses];
     const countClass = !statusFilterOn() ? '' : sts.length === 1 ? `count-${sts[0]}` : 'count-mixed';
-    el.innerHTML = `<p class="eyebrow">${towerName(b.id)}</p><h2>${t('chooseFloor')}</h2><p>${t('residentialFloors')} · ${filteredCount(blockApts)} ${t('apartments')}</p>${legend(b.id)}
+    writeHtml(el, `<p class="eyebrow">${towerName(b.id)}</p><h2>${t('chooseFloor')}</h2><p>${t('residentialFloors')} · ${filteredCount(blockApts)} ${t('apartments')}</p>${legend(b.id)}
       <div class="floor-grid ${countClass}" role="group" aria-label="${t('chooseFloor')}">${floors.map((f) => { const n = floorCount(b.id, f); return `<button data-floor="${f}" class="${n ? '' : 'none'}" aria-label="${esc(t('floor'))} ${f}, ${esc(floorCountLabel(n))}"><b>${f}</b><small>${n}</small></button>`; }).join('')}</div>
-      <p class="note">${b.typical_floor_plan ? `<a href="${BASE}${b.typical_floor_plan}" target="_blank" rel="noopener">${t('typeL')} ↗</a> · ` : ''}${esc(updatedNote())}</p>`;
+      <p class="note">${b.typical_floor_plan ? `<a href="${BASE}${b.typical_floor_plan}" target="_blank" rel="noopener">${t('typeL')} ↗</a> · ` : ''}${esc(updatedNote())}</p>`);
   } else if (state.view === 'floor') {
     const block = blockOf(state.tower);
     if (block && !block.has_data) {
-      el.innerHTML = `<p class="eyebrow">${esc(towerName(block.id))}</p><h2>${esc(towerName(block.id))}</h2><p>${t('noData')}</p>`;
+      writeHtml(el, `<p class="eyebrow">${esc(towerName(block.id))}</p><h2>${esc(towerName(block.id))}</h2><p>${t('noData')}</p>`);
       return;
     }
     const all = floorApts();
@@ -870,10 +879,10 @@ function renderExplorer() {
       : (soldOut
         ? `<p class="floor-sold" role="status">${esc(t('floorSold'))}</p>`
         : `<p class="floor-empty">${esc(t('floorNone'))}</p>`);
-    el.innerHTML = `<p class="eyebrow">${esc(towerName(state.tower))} · ${esc(t('floor'))} ${esc(state.floor)}</p><h2>${esc(floorHeading(listed.length))}</h2>${totalLine}<p>${renderMode ? t('selectAptList') : t('selectApt')}</p>${legend(state.tower)}
+    writeHtml(el, `<p class="eyebrow">${esc(towerName(state.tower))} · ${esc(t('floor'))} ${esc(state.floor)}</p><h2>${esc(floorHeading(listed.length))}</h2>${totalLine}<p>${renderMode ? t('selectAptList') : t('selectApt')}</p>${legend(state.tower)}
       ${list}
       <div class="floor-grid" style="margin-top:10px;grid-template-columns:repeat(2,1fr)">${state.floor < 36 ? `<button data-floor="${state.floor + 1}">↑ ${state.floor + 1}</button>` : '<span></span>'}${state.floor > 6 ? `<button data-floor="${state.floor - 1}">↓ ${state.floor - 1}</button>` : ''}</div>
-      <p class="note">${esc(updatedNote())}</p>`;
+      <p class="note">${esc(updatedNote())}</p>`);
   }
 }
 const ROOF_KINDS = ['studio', '1br', '2br', '3br', 'penthouse'];
@@ -1048,7 +1057,7 @@ function renderCard() {
   showOnly('apt');
   const ty = a.type; const tab = !ty.plan_2d ? (ty.plan_3d ? '3d' : 'none') : !ty.plan_3d ? '2d' : state.planTab; const img = tab === '3d' ? ty.plan_3d : tab === '2d' ? ty.plan_2d : ''; const src = img && /^https?:/.test(img) ? img : (img ? BASE + img : '');
   // The official tour publishes three site-wide drone views and no apartment, floor, or block map. Open view 1.
-  el.innerHTML = `<div class="sheet-head"><div><p class="eyebrow">${towerName(a.block)} · ${t('floor')} ${a.floor}</p><h2>${t('apartment')} № ${a.number}</h2><p class="apt-head-meta">${showsPrice(a) ? `<b class="apt-price">${priceOf(a)}</b>` : ''}<span class="status-pill"><i class="dot ${a.status}"></i>${statusLabel(a.status)}</span></p></div><div class="head-actions"><button class="x" data-copy type="button" aria-label="${t('copyLink')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-2v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2V7Zm2 2v2H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-3V9Zm2-2a1 1 0 0 0-1 1v7h3a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2Z"/></svg></button><button class="x" data-close aria-label="${t('close')}">×</button></div></div>
+  writeHtml(el, `<div class="sheet-head"><div><p class="eyebrow">${towerName(a.block)} · ${t('floor')} ${a.floor}</p><h2>${t('apartment')} № ${a.number}</h2><p class="apt-head-meta">${showsPrice(a) ? `<b class="apt-price">${priceOf(a)}</b>` : ''}<span class="status-pill"><i class="dot ${a.status}"></i>${statusLabel(a.status)}</span></p></div><div class="head-actions"><button class="x" data-copy type="button" aria-label="${t('copyLink')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-2v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2V7Zm2 2v2H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-3V9Zm2-2a1 1 0 0 0-1 1v7h3a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2Z"/></svg></button><button class="x" data-close aria-label="${t('close')}">×</button></div></div>
     <div class="apt-body">
     <div class="tabs" role="group">${ty.plan_2d ? `<button data-tab="2d" aria-pressed="${tab === '2d'}">${t('plan2d')}</button>` : ''}${ty.plan_3d ? `<button data-tab="3d" aria-pressed="${tab === '3d'}">${t('plan3d')}</button>` : ''}<button type="button" data-tour-view="1">${t('tourView')}</button></div>
     ${src ? `<div class="plan"><img src="${src}" alt="${kindLabel(ty.kind)}, ${a.area} ${m2()}" loading="lazy" referrerpolicy="no-referrer" /></div>` : ''}
@@ -1063,7 +1072,7 @@ function renderCard() {
     </div>
     <p class="note">${esc(updatedNote())}</p>
     </div>
-    <div class="cta-row">${aptActions(a)}</div>`;
+    <div class="cta-row">${aptActions(a)}</div>`);
 }
 function showSimilar(a) {
   state.filters = defaultFilters();
