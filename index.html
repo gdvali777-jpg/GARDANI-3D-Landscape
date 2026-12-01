@@ -35,10 +35,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       } catch (e) {}
       var q = location.search;
       var en = /(?:^|[?&])lang=en(?:&|$)/.test(q);
-      if (!en && !/(?:^|[?&])lang=ka(?:&|$)/.test(q)) {
-        try { en = localStorage.getItem('gardani-lang') === 'en'; } catch (e) { en = false; }
+      var ru = /(?:^|[?&])lang=ru(?:&|$)/.test(q);
+      if (!en && !ru && !/(?:^|[?&])lang=ka(?:&|$)/.test(q)) {
+        try {
+          var saved = localStorage.getItem('gardani-lang');
+          en = saved === 'en';
+          ru = saved === 'ru';
+        } catch (e) { en = false; ru = false; }
       }
       if (en) document.documentElement.lang = 'en';
+      else if (ru) document.documentElement.lang = 'ru';
       var explicitRender = /(?:^|[?&])(?:view=render|mode=render)(?:&|$)/.test(q);
       var deep3d = /(?:^|[?&])view=3d(?:&|$)/.test(q)
         || /(?:^|[?&])(?:apt|tower|floor)=[^&]/.test(q)
@@ -126,7 +132,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="labels"></div>
 
   <header class="header">
-    <a class="brand" href="https://biograpi.ge/ka/gardani" target="_blank" rel="noopener"><span class="brand-name">გარდანი</span><span class="brand-sub">ბიოგრაფი ლივინგ</span></a>
+    <a class="brand" href="https://biograpi.ge/ka/gardani" target="_blank" rel="noopener"><img class="logo logo-ka" src="./brand/logo-ka.svg" alt="გარდანი ბიოგრაფი" width="1767" height="423"><img class="logo logo-en" src="./brand/logo-en.svg" alt="GARDANI BY BIOGRAPI" width="1769" height="423"></a>
     <nav class="header-nav" aria-label="ნავიგაცია">
       <a id="back-list" class="back-list" href="https://biograpi.ge/ka/hi1/apartments?view=grid">← ბინების სია</a>
       <div id="block-picker" class="block-picker">
@@ -269,7 +275,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <div id="hint" class="hint" hidden><p></p><button id="hint-ok" class="hint-x" type="button" aria-label="დახურვა">×</button></div>
-  <div id="loading" class="mini" role="status"><p class="brand-name">გარდანი</p><p data-i18n="loading"></p><div class="bar"><i></i></div></div>
+  <div id="loading" class="mini" role="status"><img class="logo logo-ka" src="./brand/logo-ka.svg" alt=""><img class="logo logo-en" src="./brand/logo-en.svg" alt=""><p data-i18n="loading"></p><div class="bar"><i></i></div></div>
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
   <dialog id="about"></dialog>
