@@ -651,6 +651,16 @@ test('desktop: the overview stays open and the bar has no Gardani button', async
   await expect(page.locator('#layer-options')).toBeVisible();
 });
 
+async function expectWhatsApp(locator, text) {
+  const href = await locator.getAttribute('href');
+  const url = new URL(href);
+  expect(url.origin + url.pathname).toBe('https://api.whatsapp.com/send');
+  expect(url.searchParams.get('phone')).toBe('995577353581');
+  expect(url.searchParams.get('text')).toBe(text);
+  expect(text).not.toMatch(/\$|\bGD-\d{2}-/);
+  expect(href.startsWith('tel:')).toBe(false);
+}
+
 async function openCallFab(page) {
   const links = page.locator('#call-fab-links');
   if (await links.isHidden()) await page.locator('#call-fab-btn').click();
@@ -693,7 +703,7 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
   expect(place.clearList).toBe(true);
   await fab.click();
   await expect(page.locator('#call-fab-wa')).toBeVisible();
-  await expect(page.locator('#call-fab-wa')).toHaveAttribute('href', 'https://api.whatsapp.com/send?phone=995577353581');
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
   await expect(page.locator('#call-fab-tel')).toHaveAttribute('href', 'tel:+995322500505');
   await expect(page.locator('#call-fab-tel')).toHaveText('0322 500 505');
   await expect(page.locator('#lead')).toBeHidden();
@@ -873,9 +883,39 @@ test('desktop: the call circle opens the same two links and leaves the overview'
   await expect(page.locator('#call-fab-btn')).toBeVisible();
   await page.locator('#call-fab-btn').click();
   await expect(page.locator('#call-fab-tel')).toHaveAttribute('href', 'tel:+995322500505');
-  await expect(page.locator('#call-fab-wa')).toHaveAttribute('href', 'https://api.whatsapp.com/send?phone=995577353581');
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
   await expect(page.locator('#intro')).toBeVisible();
   await expect(page.locator('#lead')).toBeHidden();
+});
+
+test('whatsapp text names the apartment and follows the language', async ({ page }) => {
+  await page.goto('/?view=render&apt=GD-20-226');
+  await expect(page.locator('#apt-card h2')).toBeVisible();
+  const card = page.locator('#apt-card a[data-via="whatsapp"]');
+  await expectWhatsApp(card, 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
+  await page.locator('#apt-card [data-lead]').click();
+  await expectWhatsApp(page.locator('#lead a[data-via="whatsapp"]'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expect(page.locator('#lead a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
+  await page.locator('#lead [data-close]').click();
+  await page.locator('#render-filters-open').evaluate((el) => el.click());
+  const render = page.locator('#render-filters a[data-via="whatsapp"]');
+  await expect(render).toHaveCount(1);
+  await expectWhatsApp(render, 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await page.locator('#call-fab-btn').click();
+  await expectWhatsApp(page.locator('#call-fab-wa'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]');
+
+  await page.goto('/?lang=en&apt=GD-20-226');
+  await expect(page.locator('#apt-card h2')).toBeVisible();
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), "Hello, I'm writing from the Gardani 3D tour (block GD, floor 20, apt 226). [GARDANI-3D]");
+  await page.locator('#lang').click();
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'გამარჯობა, Gardani 3D ტურიდან გწერთ (ბლოკი GD, სართული 20, ბინა 226). [GARDANI-3D]');
+  await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
+
+  await page.goto('/?lang=ru&apt=GD-20-226');
+  await expect(page.locator('#apt-card h2')).toBeVisible();
+  await expectWhatsApp(page.locator('#apt-card a[data-via="whatsapp"]'), 'Здравствуйте, пишу из 3D-тура Gardani (блок GD, этаж 20, кв. 226). [GARDANI-3D]');
+  await expect(page.locator('#apt-card a[data-via="tel"]')).toHaveAttribute('href', 'tel:+995322500505');
 });
 
 test('the project panel has no call button and the 360 button fills the row', async ({ page }, info) => {

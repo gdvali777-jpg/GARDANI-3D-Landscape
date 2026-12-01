@@ -1,6 +1,6 @@
 import './style.css';
 import { t, getLang, setLang, STRINGS } from './i18n.js';
-import { loadApartments, CONTACT } from './data/adapter.js';
+import { loadApartments, CONTACT, whatsappHref } from './data/adapter.js';
 import { track } from './analytics.js';
 import { mountBlockMenu } from './block-menu.js';
 import { apartmentsOnFloor, freeOnFloor, listedOnFloor } from './floor-match.js';
@@ -203,6 +203,7 @@ function applyI18n() {
   paintBackList();
   paintMapShare();
   paintLeadSending();
+  document.querySelectorAll('[data-call]').forEach(wireCall);
 }
 const MAPS_URL = PROJECT.map.google;
 function paintMapShare() {
@@ -1073,6 +1074,7 @@ function renderCard() {
     <p class="note">${esc(updatedNote())}</p>
     </div>
     <div class="cta-row">${aptActions(a)}</div>`);
+  document.querySelectorAll('[data-call="render"][data-via="whatsapp"]').forEach(wireCall);
 }
 function showSimilar(a) {
   state.filters = defaultFilters();
@@ -1567,9 +1569,29 @@ function liftBitrixWindow() {
 }
 new MutationObserver(liftBitrixWindow).observe(document.body, { childList: true });
 // Call is always the office line. WhatsApp is a separate button beside it.
+function waUnitFor(place) {
+  if (place === 'fab') return null;
+  const id = place === 'form' ? leadApartmentId : state.apt;
+  const apt = id ? aptById(id) : null;
+  if (apt) return { block: apt.block || '', floor: apt.floor, number: String(apt.number) };
+  if (place === 'render' && state.tower && state.floor != null) return { block: state.tower, floor: state.floor };
+  return null;
+}
+function waUnitFromLink(a) {
+  if (a.dataset.call === 'fab') return null;
+  if (a.dataset.call === 'render') return waUnitFor('render');
+  if (a.dataset.waBlock || a.dataset.waFloor || a.dataset.waNum) {
+    return {
+      block: a.dataset.waBlock || '',
+      floor: a.dataset.waFloor || '',
+      number: a.dataset.waNum || '',
+    };
+  }
+  return waUnitFor(a.dataset.call);
+}
 function wireCall(a) {
   if (a.dataset.via === 'whatsapp') {
-    a.href = CONTACT.whatsapp;
+    a.href = whatsappHref(getLang(), waUnitFromLink(a));
     a.target = '_blank';
     a.rel = 'noopener';
     return;
@@ -1590,7 +1612,12 @@ function paintCallLink(a) {
   a.setAttribute('aria-label', callName());
 }
 function callLink(place) {
-  return `<span class="call-pair"><a class="call-btn" href="${CONTACT.tel}" data-call="${place}" data-via="tel" aria-label="${esc(callName())}">${esc(t('call'))}</a><a class="call-btn wa" href="${CONTACT.whatsapp}" target="_blank" rel="noopener" data-call="${place}" data-via="whatsapp">${esc(t('whatsapp'))}</a></span>`;
+  const unit = waUnitFor(place);
+  const href = whatsappHref(getLang(), unit);
+  const attrs = unit
+    ? ` data-wa-block="${esc(unit.block || '')}" data-wa-floor="${esc(unit.floor)}"${unit.number != null && unit.number !== '' ? ` data-wa-num="${esc(unit.number)}"` : ''}`
+    : '';
+  return `<span class="call-pair"><a class="call-btn" href="${CONTACT.tel}" data-call="${place}" data-via="tel" aria-label="${esc(callName())}">${esc(t('call'))}</a><a class="call-btn wa" href="${esc(href)}" target="_blank" rel="noopener" data-call="${place}" data-via="whatsapp"${attrs}>${esc(t('whatsapp'))}</a></span>`;
 }
 function openLead(id, { notify = false } = {}) {
   const a = aptById(id); const d = $('#lead');
@@ -1611,6 +1638,16 @@ function openLead(id, { notify = false } = {}) {
     applyBitrixComment(bitrixLeadForm);
   }
   paintLeadSending();
+  d.querySelectorAll('[data-call="form"]').forEach((el) => {
+    const unit = waUnitFor('form');
+    if (unit) {
+      el.dataset.waBlock = unit.block || '';
+      el.dataset.waFloor = String(unit.floor);
+      if (unit.number != null && unit.number !== '') el.dataset.waNum = String(unit.number);
+      else delete el.dataset.waNum;
+    }
+    wireCall(el);
+  });
   d.showModal();
   // Closing only hides the dialog. The Bitrix form stays mounted so a send can finish.
   d.querySelector('[data-close]').onclick = () => d.close();

@@ -27,6 +27,47 @@ export const CONTACT = {
   whatsapp: 'https://api.whatsapp.com/send?phone=995577353581',
 };
 
+// Source line added to every WhatsApp link. The phone number stays on CONTACT.whatsapp.
+// A unit line names the block only when the apartment has one. No price and no internal id.
+export const WA_COPY = {
+  ka: {
+    project: 'გამარჯობა, Gardani 3D ტურიდან გწერთ. [GARDANI-3D]',
+    unit: 'გამარჯობა, Gardani 3D ტურიდან გწერთ ({detail}). [GARDANI-3D]',
+    block: 'ბლოკი',
+    floor: 'სართული',
+    apt: 'ბინა',
+  },
+  en: {
+    project: "Hello, I'm writing from the Gardani 3D tour. [GARDANI-3D]",
+    unit: "Hello, I'm writing from the Gardani 3D tour ({detail}). [GARDANI-3D]",
+    block: 'block',
+    floor: 'floor',
+    apt: 'apt',
+  },
+  ru: {
+    project: 'Здравствуйте, пишу из 3D-тура Gardani. [GARDANI-3D]',
+    unit: 'Здравствуйте, пишу из 3D-тура Gardani ({detail}). [GARDANI-3D]',
+    block: 'блок',
+    floor: 'этаж',
+    apt: 'кв.',
+  },
+};
+
+export function whatsappMessage(lang, unit) {
+  const pack = WA_COPY[lang] || WA_COPY.ka;
+  if (!unit) return pack.project;
+  const parts = [];
+  if (unit.block) parts.push(`${pack.block} ${unit.block}`);
+  if (unit.floor != null && unit.floor !== '') parts.push(`${pack.floor} ${unit.floor}`);
+  if (unit.number != null && unit.number !== '') parts.push(`${pack.apt} ${unit.number}`);
+  if (!parts.length) return pack.project;
+  return pack.unit.replace('{detail}', parts.join(', '));
+}
+
+export function whatsappHref(lang, unit) {
+  return `${CONTACT.whatsapp}&text=${encodeURIComponent(whatsappMessage(lang, unit))}`;
+}
+
 // Lead delivery. Empty on purpose: the form never posts anywhere until a URL is set.
 // Do not put a webhook, token, or Bitrix endpoint here.
 export const LEAD = {
