@@ -946,8 +946,17 @@ test('about dialog shows the Gardani lobby', async ({ page }) => {
   await expect(imgs).toHaveCount(5);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
   await expect(imgs.first()).toHaveAttribute('src', /lobby\/01\.webp/);
-  await expect(view.locator('a').nth(4)).toHaveAttribute('href', /lobby\/05\.webp/);
+  await expect(view.locator('button').nth(4)).toHaveAttribute('data-lobby-shot', '4');
   await expect(view.locator('a[href*="hallway"]')).toHaveCount(0);
+  await view.locator('button').first().click();
+  await expect(page.locator('#shot-lightbox')).toBeVisible();
+  await expect(page.locator('#shot-lightbox img')).toHaveAttribute('src', /lobby\/01\.webp/);
+  await expect(page).toHaveURL(/view=3d/);
+  await page.locator('.shot-lightbox-x').click();
+  await expect(page.locator('#shot-lightbox')).toBeHidden();
+  await page.locator('#about .gallery button').first().click();
+  await expect(page.locator('#shot-lightbox img')).toHaveAttribute('src', /renders\/hero\.webp/);
+  await page.locator('.shot-lightbox-x').click();
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
   await expect(page.locator('#about .lobby-view')).toContainText('Lobby');

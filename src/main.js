@@ -1217,6 +1217,10 @@ function ensureInteriorViewer() {
 function paintInteriorViewer() {
   if (!interiorViewer) return;
   const box = ensureInteriorViewer();
+  // A modal dialog sits in the top layer and swallows clicks on a lightbox left on the body.
+  const about = $('#about');
+  const host = about?.open ? about : document.body;
+  if (box.parentElement !== host) host.appendChild(box);
   const slide = interiorViewer.slides[interiorViewer.index];
   const img = box.querySelector('img');
   img.src = slide.src;
@@ -1674,18 +1678,31 @@ function bindExteriorVideo(root) {
     video.closest('.exterior-video')?.classList.add('is-playing');
   });
 }
+const GALLERY_RENDERS = [
+  { file: 'renders/hero.webp', thumb: 'renders/hero-thumb.webp' },
+  { file: 'renders/ext-02.webp', thumb: 'renders/ext-02-thumb.webp' },
+];
+function lobbySlides() {
+  return LOBBY_SHOTS.map((shot) => {
+    const label = t(shot.key);
+    const alt = shot.n ? `${label} ${shot.n}` : label;
+    return { src: BASE + shot.file, alt, caption: alt };
+  });
+}
+function gallerySlides() {
+  return GALLERY_RENDERS.map((shot) => ({ src: BASE + shot.file, alt: t('projectName'), caption: t('gallery') }));
+}
 function lobbyHtml() {
-  const shots = LOBBY_SHOTS.map((shot) => {
+  const shots = LOBBY_SHOTS.map((shot, i) => {
     const label = t(shot.key);
     const alt = shot.n ? `${label} ${shot.n}` : label;
     const src = BASE + shot.file;
-    return `<a class="floor-shot" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(alt)}" width="${shot.w}" height="${shot.h}" loading="lazy" decoding="async"><span>${esc(label)}</span></a>`;
+    return `<button type="button" class="floor-shot" data-lobby-shot="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="${shot.w}" height="${shot.h}" loading="lazy" decoding="async" draggable="false"><span>${esc(label)}</span></button>`;
   }).join('');
   return `<section class="lobby-view" aria-label="${esc(t('lobbyTitle'))}"><h3>${esc(t('lobbyTitle'))}</h3><p class="note">${esc(t('lobbyNote'))}</p><div class="floor-view-row">${shots}</div></section>`;
 }
 function openAbout() {
   const d = $('#about'); const L = STRINGS[getLang()];
-  const renders = ['hero', 'ext-02'];
   d.innerHTML = `<div class="dlg"><div class="dlg-head"><div><p class="eyebrow">${t('brandGroup')}</p><h2>${t('aboutTitle')}</h2></div><button class="x" data-close aria-label="${t('close')}">×</button></div>
     ${lobbyHtml()}
     ${exteriorHtml()}
@@ -1697,14 +1714,25 @@ function openAbout() {
     <p>${esc(L.aboutBody[3])}</p>
     <p>${esc(L.aboutSchedule)}</p>
     <p class="note"><a href="${t('investSrcUrl')}" target="_blank" rel="noopener">* ${esc(t('investSrc'))}</a></p>
-    <h3>${t('gallery')}</h3><div class="gallery">${renders.map((r) => `<a href="${BASE}renders/${r}.webp" target="_blank" rel="noopener"><img src="${BASE}renders/${r}-thumb.webp" alt="${esc(t('projectName'))}" loading="lazy"/></a>`).join('')}</div>
+    <h3>${t('gallery')}</h3><div class="gallery">${GALLERY_RENDERS.map((shot, i) => `<button type="button" data-render-shot="${i}"><img src="${esc(BASE + shot.thumb)}" alt="${esc(t('projectName'))}" loading="lazy" draggable="false"/></button>`).join('')}</div>
     <h3>${t('method')}</h3><p style="font-size:13px;color:var(--muted)">${t('methodBody')}</p>
     <p style="font-size:13px;color:var(--muted)">${t('address')}</p></div>`;
   d.showModal(); d.querySelector('[data-close]').onclick = () => d.close();
   bindFacts(d);
   bindExteriorVideo(d);
 }
-$('#about').addEventListener('close', stopExteriorVideo);
+$('#about').addEventListener('click', (e) => {
+  const lobby = e.target.closest('[data-lobby-shot]');
+  if (lobby) { openInteriorViewer(lobbySlides(), Number(lobby.dataset.lobbyShot) || 0); return; }
+  const render = e.target.closest('[data-render-shot]');
+  if (render) openInteriorViewer(gallerySlides(), Number(render.dataset.renderShot) || 0);
+});
+$('#about').addEventListener('close', () => {
+  stopExteriorVideo();
+  const box = $('#shot-lightbox');
+  if (box) document.body.appendChild(box);
+  closeInteriorViewer();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopExteriorVideo(); });
 window.addEventListener('pagehide', stopExteriorVideo);
 $('#about-open').addEventListener('click', openAbout);
