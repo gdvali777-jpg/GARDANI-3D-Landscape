@@ -622,7 +622,7 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   :root {
     --edge: 8px;
     --top-safe: max(10px, env(safe-area-inset-top));
-    --top-stage: calc(var(--top-safe) + 2 * var(--control-h) + var(--space-2) + var(--space-2));
+    --top-stage: calc(var(--top-safe) + 3 * var(--control-h) + 12px);
     --bottom-safe: max(8px, env(safe-area-inset-bottom));
     --bar-h: 52px;                                                   /* layers bar */
     --foot-h: 24px;
@@ -630,16 +630,31 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
     --rail-right: max(8px, env(safe-area-inset-right));
     --sheet-right: calc(var(--rail-right) + var(--rail-w) + var(--space-2));
   }
-  .header { flex-wrap: wrap; row-gap: 6px; align-items: center; left: max(var(--edge), env(safe-area-inset-left)); right: max(var(--edge), env(safe-area-inset-right)); }
-  .brand { order: 1; margin-right: 0; align-self: center; }
+  .header {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "logo building actions"
+      "back back back"
+      "places places places";
+    align-items: center;
+    justify-items: start;
+    column-gap: 6px;
+    row-gap: 6px;
+    left: max(var(--edge), env(safe-area-inset-left));
+    right: max(var(--edge), env(safe-area-inset-right));
+  }
+  .header-nav, .block-picker { display: contents; }
+  .brand { grid-area: logo; margin-right: 0; align-self: center; }
   .brand .logo { height: 32px; }
-  .header-right { order: 2; gap: 4px; flex-wrap: nowrap; align-items: center; min-width: 0; }
+  #block-menu-root { grid-area: building; }
+  .header-right { grid-area: actions; justify-self: end; gap: 4px; flex-wrap: nowrap; align-items: center; min-width: 0; }
+  #back-list { grid-area: back; }
+  .places-wrap { grid-area: places; }
   #map-share { position: absolute; top: calc(100% + 8px); right: 0; }
   .header-right .chip:not(.lang):not(.icon-i) { padding: 0 var(--space-3); }
   .header-right #view-toggle { width: var(--control-h); padding: 0; }
   .view-switch .view-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .header-nav { order: 3; flex: 1 0 100%; gap: 4px; flex-wrap: nowrap; min-width: 0; }
-  .header-nav .block-picker { gap: 4px; flex-wrap: nowrap; min-width: 0; }
   .back-list, #block-btn, #places-btn { padding: 0 10px; font-size: var(--font-sm); }
   .render-block-menu { max-height: min(320px, calc(100dvh - var(--top-stage) - 16px)); }
   .places-panel { position: fixed; top: var(--top-stage); left: var(--edge); right: var(--edge); width: auto; padding: 6px; }
@@ -657,12 +672,16 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
 
   .crumbs { top: var(--top-stage); left: var(--edge); right: auto; width: auto; max-width: calc(100vw - var(--edge) - 108px); }
   #scene-legend { left: var(--edge); right: auto; top: calc(var(--top-stage) + var(--control-h) + 14px); }
+  /* The crumb row and the map buttons share the band under the header.
+     The status key sits at the lower left, above the caption, so it stays
+     readable and off the tower and the right-hand buttons. */
   #app.is-render .floor-legend,
   #app.is-render:has(#crumbs:not([hidden])) .floor-legend {
-    left: var(--edge);
+    left: max(var(--edge), env(safe-area-inset-left));
     right: auto;
-    top: calc(var(--top-stage) + 8px);
-    max-width: calc(100vw - 120px);
+    top: auto;
+    bottom: calc(var(--bottom-safe) + 62px);
+    max-width: min(210px, 48vw);
   }
   .explorer, .place-card, .sheet { left: var(--edge); right: var(--sheet-right); width: auto; top: auto; bottom: var(--bottom-stage); }
   .explorer { max-height: min(60dvh, calc(100dvh - var(--top-stage) - var(--control-h) - var(--space-3) - var(--bottom-stage))); }
@@ -726,8 +745,10 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   .tour-card { flex: 0 0 78%; scroll-snap-align: start; aspect-ratio: 16/9; }
 }
 @media (max-width: 430px) and (min-height: 521px) {
-  .brand .logo { height: 28px; }
-  .header-right { gap: 4px; }
+  .brand .logo { height: 24px; }
+  .header { column-gap: 4px; }
+  .header-right { gap: 2px; }
+  #block-btn { padding: 0 6px; font-size: 12px; }
   #filter-open { width: var(--control-h); min-width: var(--control-h); padding: 0; font-size: 0; }
   #filter-open::before {
     content: "";
@@ -740,6 +761,7 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   .back-list, #block-btn, #places-btn { padding: 0 8px; font-size: 12px; }
 }
 @media (max-width: 400px) and (min-height: 521px) {
+  .brand .logo { height: 20px; }
   .header-nav, .block-picker { flex-wrap: nowrap; }
   /* The crumb row was sitting on floors 35–36. Start the picture under that row. */
   #app.is-render:has(#crumbs:not([hidden])) #render-view {
@@ -753,6 +775,9 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
     bottom: var(--bottom-stage);
     max-height: none;
   }
+}
+@media (max-width: 370px) and (min-height: 521px) {
+  .brand .logo { height: 18px; }
 }
 @media (max-width: 819px) and (min-height: 521px) and (max-width: 380px) {
   .header-right .chip:not(.lang):not(.icon-i) { padding: 0 10px; }
