@@ -257,6 +257,14 @@ export async function createRenderView(opts) {
     if (h >= box.height) top = Math.min(0, Math.max(box.height - h, top));
     else top = (box.height - h) / 2;
     const edges = towerEdges();
+    // The street still is cropped at the roof, so the top floor starts at the
+    // top of the picture and lands under the header. Drop the overview until
+    // that floor clears the header. A range zoom positions itself separately.
+    if (phone && edges && !zoom && viewZoom <= 1.001) {
+      const safeTop = obstructionTop() + 8;
+      const facadeTop = top + edges.y36 * fit;
+      if (facadeTop < safeTop) top += safeTop - facadeTop;
+    }
     // Only a manual zoom may shift the picture. Selecting a block stays on the overview.
     if (edges && (viewZoom > 1.001 || zoom)) {
       // Safe area: under the crumbs, above the frame-arrows bar.

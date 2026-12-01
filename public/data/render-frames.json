@@ -1,1 +1,25 @@
-{"version":2,"floorMin":5,"floorMax":37,"note":"Stop-frames only. Intermediate turntable frames are not invented from the schematic model; see docs/RENDER-FRAMES.md. Block polygons are hand traces in image pixels (facade only, roof excluded). Floor bands are sliced from each block polygon by the viewer. The landing uses the same still on every screen; frames marked only:narrow are not shown.","frames":[{"id":"aerial-day","floorK":-0.2,"roofLift":0.055,"only":"wide","src":"renders/aerial-day.webp","thumb":"renders/aerial-day-thumb.webp","w":1600,"h":900,"stop":true,"placeholder":false,"focal":[0.5,0.45],"label":{"ka":"საილუსტრაციო ხედი","en":"Illustrative view","ru":"Иллюстративный вид"},"blocks":{"GD":[[417,403],[422,418],[495,463],[511,471],[545,463],[595,445],[601,438],[605,738],[534,778],[515,776],[430,707],[428,699]]}},{"id":"view-07","only":"narrow","src":"renders/view-07.webp","small":"renders/view-07-720.webp","thumb":"renders/view-07-thumb.webp","w":1243,"h":1600,"stop":true,"placeholder":false,"focal":[0.46,0.4],"label":{"ka":"საილუსტრაციო ხედი","en":"Illustrative view","ru":"Иллюстративный вид"},"blocks":{"GD":[[163,256],[156,288],[140,320],[124,352],[113,384],[111,416],[111,448],[111,480],[111,512],[111,544],[113,576],[111,608],[112,640],[111,672],[112,704],[112,736],[117,768],[116,800],[111,832],[112,864],[112,896],[112,928],[95,960],[70,992],[469,992],[469,960],[469,928],[469,896],[469,864],[469,832],[469,800],[469,768],[469,736],[469,704],[469,672],[469,640],[469,608],[469,576],[469,544],[414,512],[414,480],[414,448],[417,416],[413,384],[413,352],[411,320],[355,288],[319,256]]}},{"id":"view-04","src":"renders/view-04.webp","small":"renders/view-04-960.webp","thumb":"renders/view-04-thumb.webp","w":1600,"h":900,"stop":true,"placeholder":false,"focal":[0.55,0.32],"label":{"ka":"ეზო","en":"Courtyard"},"blocks":{"GD":[[650,0],[690,140],[760,280],[860,420],[980,450],[1060,320],[1100,140],[1085,0]]}},{"id":"aerial-night","floorK":-0.2,"roofLift":-0.02,"mode":"night","src":"renders/aerial-night.webp","thumb":"renders/aerial-night-thumb.webp","w":1600,"h":900,"stop":true,"placeholder":false,"focal":[0.5,0.45],"label":{"ka":"ღამის ხედი","en":"Night view"},"blocks":{"GD":[[291,314],[327,400],[341,412],[413,405],[458,393],[463,381],[465,433],[472,624],[475,714],[460,733],[413,743],[360,745],[346,733],[303,624],[294,433]]}}]}
+{
+  "version": 2,
+  "floorMin": 5,
+  "floorMax": 37,
+  "note": "One official exterior still (ExtCam_03). The polygon is a hand trace of the visible residential shaft in source pixels: the roof is cropped by the frame, and the copper podium is excluded. Floor bands are sliced from that polygon. See docs/RENDER-FRAMES.md.",
+  "frames": [
+    {
+      "id": "ext-02",
+      "floorK": 0.12,
+      "roofLift": 0.02,
+      "src": "renders/ext-02.webp",
+      "small": "renders/ext-02-960.webp",
+      "thumb": "renders/ext-02-thumb.webp",
+      "w": 1920,
+      "h": 1920,
+      "stop": true,
+      "placeholder": false,
+      "focal": [0.73, 0.28],
+      "label": { "ka": "საილუსტრაციო ხედი", "en": "Illustrative view", "ru": "Иллюстративный вид" },
+      "blocks": {
+        "GD": [[1130, 0], [1655, 0], [1655, 1040], [1560, 964], [1420, 850], [1280, 738], [1130, 618]]
+      }
+    }
+  ]
+}

@@ -1674,7 +1674,7 @@ function lobbyHtml() {
 }
 function openAbout() {
   const d = $('#about'); const L = STRINGS[getLang()];
-  const renders = ['aerial-day', 'exterior-01', 'exterior-02', 'view-04', 'view-07'];
+  const renders = ['ext-02', 'ext-01'];
   d.innerHTML = `<div class="dlg"><div class="dlg-head"><div><p class="eyebrow">${t('brandGroup')}</p><h2>${t('aboutTitle')}</h2></div><button class="x" data-close aria-label="${t('close')}">×</button></div>
     ${lobbyHtml()}
     ${exteriorHtml()}
@@ -1686,7 +1686,7 @@ function openAbout() {
     <p>${esc(L.aboutBody[3])}</p>
     <p>${esc(L.aboutSchedule)}</p>
     <p class="note"><a href="${t('investSrcUrl')}" target="_blank" rel="noopener">* ${esc(t('investSrc'))}</a></p>
-    <h3>${t('gallery')}</h3><div class="gallery">${renders.map((r) => `<a href="${BASE}renders/${r}.webp" target="_blank" rel="noopener"><img src="${BASE}renders/${r}-thumb.webp" alt="Hisni render ${r}" loading="lazy"/></a>`).join('')}</div>
+    <h3>${t('gallery')}</h3><div class="gallery">${renders.map((r) => `<a href="${BASE}renders/${r}.webp" target="_blank" rel="noopener"><img src="${BASE}renders/${r}-thumb.webp" alt="${esc(t('projectName'))}" loading="lazy"/></a>`).join('')}</div>
     <h3>${t('method')}</h3><p style="font-size:13px;color:var(--muted)">${t('methodBody')}</p>
     <p style="font-size:13px;color:var(--muted)">${t('address')}</p></div>`;
   d.showModal(); d.querySelector('[data-close]').onclick = () => d.close();
@@ -2339,7 +2339,7 @@ async function start3D(params, ctxP) {
   $('#loading').classList.add('mini');
   // The aerial render fills the screen while the model builds. The 3D home view opens on the same angle.
   const poster = $('#poster-3d');
-  if (poster) { poster.style.backgroundImage = `url("${BASE}renders/aerial-day.webp")`; app.classList.add('scene-loading'); }
+  if (poster) { poster.style.backgroundImage = `url("${BASE}renders/ext-02.webp")`; app.classList.add('scene-loading'); }
   const [{ createScene }, ctx] = await Promise.all([import('./scene.js'), ctxP]);
   let tip = null;
   const S = await createScene($('#viewport'), ctx, {
