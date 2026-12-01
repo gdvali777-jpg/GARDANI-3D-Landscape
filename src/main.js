@@ -82,13 +82,13 @@ const POI_ICON = {
   bank: '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#e27050"/><path fill="#1a1120" d="M14 7 7 11v1.4h14V11L14 7zm-5.2 4.2V18H11v-6.8H8.8zm4.1 0V18h2.2v-6.8h-2.2zm4.2 0V18H19v-6.8h-2zm-9 7.2h12.2V20H8.1v-1.6z"/></svg>',
 };
 const POIS = [
-  { id: 'bus', cat: 'bus', icon: 'B', x: -22, z: -11, ka: 'ავტობუსის გაჩერება „ალექსი გობრონიძის ქუჩა #17“', en: 'Bus stop “Aleksi Gobronidze Street #17”', ru: 'Остановка «ალექსი გობრონიძის ქუჩა #17»', short: { ka: 'გობრონიძის #17', en: 'Gobronidze #17', ru: 'გობრონიძის #17' }, m: 24, src: 'osm' },
-  { id: 'kinder', cat: 'kinder', icon: 'K', x: -17, z: -85, ka: 'ბაგა ბაღი „ია“', en: 'ბაგა ბაღი „ია“', ru: 'ბაგა ბაღი „ია“', short: { ka: 'ბაღი „ია“', en: 'ბაღი „ია“', ru: 'ბაღი „ია“' }, m: 87, src: 'osm' },
-  { id: 'dada', cat: 'health', icon: '+', x: -63, z: -123, ka: 'კლინიკა „დადა“', en: 'Dada', ru: 'Dada', short: { ka: 'დადა', en: 'Dada', ru: 'Dada' }, m: 139, src: 'osm' },
-  { id: 'fresco', cat: 'shop', icon: 'S', x: -122, z: -204, ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско', short: { ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско' }, m: 238, src: 'osm' },
-  { id: 'liberty', cat: 'bank', icon: '₾', x: 381, z: 237, ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти', short: { ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти' }, m: 449, src: 'osm' },
-  { id: 'school', cat: 'school', icon: '79', x: 243, z: -522, ka: '№79 საჯარო სკოლა', en: 'Public School #79', ru: 'Публичная школа №79', short: { ka: 'სკოლა №79', en: 'School #79', ru: 'Школа №79' }, m: 576, src: 'osm' },
-  { id: 'metro', cat: 'metro', icon: 'M', x: -504, z: -550, ka: 'მეტროსადგური „ახმეტელის თეატრი“', en: 'Akhmeteli Theatre metro station', ru: 'Станция метро «Ахметелис театри»', short: { ka: 'ახმეტელის თეატრი', en: 'Akhmeteli Theatre', ru: 'Ахметелис театри' }, m: 746, src: 'osm' },
+  { id: 'fresco', cat: 'shop', icon: 'S', x: 51, z: 95, ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско', short: { ka: 'ფრესკო', en: 'Fresco', ru: 'Фреско' }, m: 108, src: 'osm' },
+  { id: 'dada', cat: 'health', icon: '+', x: 110, z: 175, ka: 'კლინიკა „დადა“', en: 'Dada', ru: 'Dada', short: { ka: 'დადა', en: 'Dada', ru: 'Dada' }, m: 207, src: 'osm' },
+  { id: 'kinder', cat: 'kinder', icon: 'K', x: 156, z: 213, ka: 'ბაგა ბაღი „ია“', en: 'ბაგა ბაღი „ია“', ru: 'ბაგა ბაღი „ია“', short: { ka: 'ბაღი „ია“', en: 'ბაღი „ია“', ru: 'ბაღი „ია“' }, m: 265, src: 'osm' },
+  { id: 'bus', cat: 'bus', icon: 'B', x: 151, z: 288, ka: 'ავტობუსის გაჩერება „ალექსი გობრონიძის ქუჩა #17“', en: 'Bus stop “Aleksi Gobronidze Street #17”', ru: 'Остановка «ალექსი გობრონიძის ქუჩა #17»', short: { ka: 'გობრონიძის #17', en: 'Gobronidze #17', ru: 'გობრონიძის #17' }, m: 325, src: 'osm' },
+  { id: 'metro', cat: 'metro', icon: 'M', x: -331, z: -251, ka: 'მეტროსადგური „ახმეტელის თეატრი“', en: 'Akhmeteli Theatre metro station', ru: 'Станция метро «Ахметелис театри»', short: { ka: 'ახმეტელის თეატრი', en: 'Akhmeteli Theatre', ru: 'Ахметелис театри' }, m: 415, src: 'osm' },
+  { id: 'school', cat: 'school', icon: '79', x: 416, z: -223, ka: '№79 საჯარო სკოლა', en: 'Public School #79', ru: 'Публичная школа №79', short: { ka: 'სკოლა №79', en: 'School #79', ru: 'Школа №79' }, m: 473, src: 'osm' },
+  { id: 'liberty', cat: 'bank', icon: '₾', x: 554, z: 536, ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти', short: { ka: 'ლიბერთი', en: 'Liberty', ru: 'Либерти' }, m: 771, src: 'osm' },
 ];
 POIS.forEach((p) => { if (p.min == null) p.min = Math.max(1, Math.round((p.m * 1.3) / 80)); });
 

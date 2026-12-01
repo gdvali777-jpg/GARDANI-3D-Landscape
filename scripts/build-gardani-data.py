@@ -410,7 +410,7 @@ def main():
     print('apartments', len(apartments), 'types', len(types), 'bytes', out.stat().st_size)
     print('metres/px', round(metres_per_px, 5), 'floor5 m2', round(area_m2, 2))
 
-    # Replace the four-tower context with one plate. Surroundings stay empty until the map step.
+    # Refresh the plate. OpenStreetMap surroundings belong to scripts/prep_context.py.
     ctx_path = ROOT / 'public/data/context.json'
     ctx = json.loads(ctx_path.read_text())
     xs = [p[0] for p in hull_pts]; zs = [p[1] for p in hull_pts]
@@ -421,19 +421,8 @@ def main():
         [max(xs) + pad, max(zs) + pad],
         [min(xs) - pad, max(zs) + pad],
     ]
-    ctx['meta'] = {
-        'source': 'residential floor plate from the public floor drawing',
-        'origin': [41.7864064, 44.8206962],
-        'radius_m': 0,
-        'note': 'Surrounding streets are not in this file yet. The site pad is a margin around the residential plate, not the cadastral parcel.',
-    }
-    ctx['buildings'] = []
-    ctx['roads'] = {}
-    ctx['green'] = []
-    ctx['water'] = []
-    ctx['rail'] = []
-    ctx['trees'] = []
-    ctx['pitches'] = []
+    ctx.setdefault('meta', {})
+    ctx['meta']['origin'] = [41.78911, 44.81861]
     ctx['site'] = {
         'boundary': [[round(x, 2), round(z, 2)] for x, z in site],
         'podium': [[round(x, 2), round(z, 2)] for x, z in hull_pts],
