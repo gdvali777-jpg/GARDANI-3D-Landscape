@@ -23,7 +23,7 @@ function blockBadge(id, poly, fit, hasData, lift) {
   const color = hasData ? '#1a1120' : '#f0ebd4';
   const sw = Math.max(1.2, r * 0.08);
   const font = (r * (id.length > 2 ? 0.62 : id.length > 1 ? 0.78 : 0.92)).toFixed(1);
-  return `<g class="block-num" pointer-events="none" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="${sw}"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${font}" font-weight="700" font-family="PingL, Effra, system-ui, sans-serif">${id}</text></g>`;
+  return `<g class="block-num" pointer-events="none" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="${sw}"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${font}" font-weight="700" font-family="Ping Gel, Effra, system-ui, sans-serif">${id}</text></g>`;
 }
 
 function roofPoly(poly, fit) {

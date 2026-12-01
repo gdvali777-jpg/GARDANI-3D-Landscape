@@ -9,14 +9,14 @@
    ===================================================================== */
 
 /* ---------- 1. Fonts ----------
-   English is Effra (Dalton Maag). Georgian is Ping Gel.
-   The repo already has Effra Regular/Bold and Ping Regular/Bold.
-   XBold and Ping Gel Heavy are not here. Do not add unlicensed files. */
-@font-face { font-family: 'Hisni Fallback'; src: local('Arial'); size-adjust: 98%; ascent-override: 92%; descent-override: 22%; line-gap-override: 0%; }
-@font-face { font-family: 'PingL'; src: url('/fonts/pingl-400.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
-@font-face { font-family: 'PingL'; src: url('/fonts/pingl-700.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
-@font-face { font-family: 'Effra'; src: url('/fonts/effra-400.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
-@font-face { font-family: 'Effra'; src: url('/fonts/effra-700.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
+   Effra (Dalton Maag) for English and Russian. Ping Gel for Georgian.
+   Regular, Bold, and XBold/Heavy. system-ui is the free fallback. */
+@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
 
 /* ---------- 2. Tokens ---------- */
 :root {
@@ -54,9 +54,10 @@
   --rail-w: 52px;                                                                /* right tool rail */
   --rail-right: max(var(--edge), env(safe-area-inset-right));
   --panel-w: 360px;
-  font-family: 'Effra', 'PingL', 'Hisni Fallback', system-ui, sans-serif; color: var(--text);
+  font-family: 'Effra', 'Ping Gel', system-ui, sans-serif; color: var(--text);
 }
-html[lang="ka"] { font-family: 'PingL', 'Effra', 'Hisni Fallback', system-ui, sans-serif; }
+html[lang="ka"] { font-family: 'Ping Gel', 'Effra', system-ui, sans-serif; }
+html[lang="ru"] { font-family: 'Effra', system-ui, sans-serif; }
 
 /* ---------- 3. Base ---------- */
 * { box-sizing: border-box; }
