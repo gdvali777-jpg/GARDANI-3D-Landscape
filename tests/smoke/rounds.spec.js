@@ -83,8 +83,13 @@ test('phone: the apartment close button stays clear of the header', async ({ pag
   expect(place.below).toBe(true);
   expect(place.hit).toBe('close');
   expect(place.inView).toBe(true);
+  const paint = await page.locator('#apt-card').evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(paint).toBe('rgb(248, 246, 238)');
+  await expect(page.locator('#map-share')).toBeHidden();
+  await expect(page.locator('#scene-legend')).toBeHidden();
   await close.click();
   await expect(page.locator('#apt-card')).toBeHidden();
+  await expect(page.locator('#map-share')).toBeVisible();
 });
 
 test('the floor list stays available', async ({ page }) => {
