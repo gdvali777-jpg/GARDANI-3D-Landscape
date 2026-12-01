@@ -41,6 +41,14 @@ export function combinedFile(apt) {
 
 export function planFiles(catalog, apt) {
   if (!catalog || !apt || apt.block === 'IV') return null;
+  if (apt.block === 'GD') {
+    const block = catalog.GD;
+    if (!block) return null;
+    return {
+      floor: block.floors?.[String(apt.floor)] || null,
+      unit: block.units?.[String(apt.number)] || null,
+    };
+  }
   const block = catalog[apt.block];
   const slot = planSlot(apt.block, Number(apt.floor), Number(apt.number));
   if (!block || !slot) return null;

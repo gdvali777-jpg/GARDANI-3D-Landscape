@@ -1031,7 +1031,9 @@ function interiorHtml(a) {
     const alt = `${t('interiorTitle')}, ${kind}, ${i + 1}`;
     return `<button type="button" class="floor-shot" data-interior="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1200" height="800" loading="lazy" decoding="async"><span>${esc(kind)}</span></button>`;
   }).join('');
-  return `<section class="interior-view" aria-label="${esc(t('interiorTitle'))}"><h3>${esc(t('interiorTitle'))}</h3><p class="note">${esc(t('interiorNote'))}</p><div class="floor-view-row">${shots}</div></section>`;
+  const kuula = interiorIndex.kuula?.[a.type?.kind];
+  const tour = kuula ? `<p class="note"><a href="${esc(kuula)}" target="_blank" rel="noopener">360°</a></p>` : '';
+  return `<section class="interior-view" aria-label="${esc(t('interiorTitle'))}"><h3>${esc(t('interiorTitle'))}</h3><p class="note">${esc(t('interiorNote'))}</p><div class="floor-view-row">${shots}</div>${tour}</section>`;
 }
 let planPdfIndex = null;
 function planPdfHtml(a) {
@@ -1605,7 +1607,8 @@ document.addEventListener('click', (e) => {
 
 // ---------- about ----------
 function tourCards() {
-  return `<h3>${t('tour')}</h3><div class="tour-cards">${[1, 2, 3].map((n) => `<button type="button" class="tour-card" data-tour-view="${n}"><img src="${BASE}tour/thumbs/v${n}.webp" alt="" /><span class="tour-badge">360°</span><span class="tour-card-name">${t('tourScene')} ${n}</span></button>`).join('')}</div>`;
+  const href = 'https://gdvali777-jpg.github.io/GARDANI-360/';
+  return `<h3>${t('tour')}</h3><p class="note"><a href="${href}" target="_blank" rel="noopener">gardani1 / gardani2</a></p><div class="tour-cards">${[1, 2].map((n) => `<a class="tour-card" href="${href}" target="_blank" rel="noopener"><span class="tour-badge">360°</span><span class="tour-card-name">${t('tourScene')} ${n}</span></a>`).join('')}</div>`;
 }
 let factsBlock = PROJECT.block.id;
 function factsHtml() {

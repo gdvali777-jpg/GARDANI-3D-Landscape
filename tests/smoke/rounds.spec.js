@@ -282,40 +282,32 @@ test('available apartments show a price and sold apartments do not', async ({ pa
 });
 
 test('apartment card shows every drone direction for that floor', async ({ page }) => {
-  test.skip(true, 'floor photos are added in the media step');
   await page.goto('/?apt=GD-20-226');
   const view = page.locator('#apt-card .floor-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('ამ სართულის ყველა მხარე');
   await expect(view).not.toContainText('უახლოესი კადრი');
   const imgs = view.locator('img');
-  expect(await imgs.count()).toBeGreaterThanOrEqual(8);
+  expect(await imgs.count()).toBe(8);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
-  const check = await page.evaluate(() => ({
-    near: window.__hisni.droneFor('I', 3),
-    exact: window.__hisni.droneFor('I', 16),
-    none: window.__hisni.droneFor('IV', 16),
-  }));
-  expect(check.near.nearest).toBe(true);
-  expect(check.near.floor).toBe(6);
-  expect(check.exact.nearest).toBe(false);
-  expect(check.exact.photos.length).toBeGreaterThanOrEqual(8);
-  expect(check.none).toBeNull();
-  await page.goto('/?apt=GD-37-495');
-  await expect(page.locator('#apt-card .floor-view')).toContainText('უახლოესი კადრი, სართული 31', { timeout: 50000 });
+  const check = await page.evaluate(() => window.__hisni.droneFor('GD', 20));
+  expect(check.nearest).toBe(false);
+  expect(check.photos.length).toBe(8);
 });
 
 test('apartment card links the official floor and apartment PDFs', async ({ page }) => {
-  test.skip(true, 'plan PDFs are added in the media step');
   await page.goto('/?apt=GD-20-226');
   const floor = page.locator('#apt-card a.plan-pdf[data-kind="floor"]');
   const unit = page.locator('#apt-card a.plan-pdf[data-kind="unit"]');
   await expect(floor).toBeVisible({ timeout: 50000 });
-  await expect(floor).toHaveAttribute('href', /plans\/sales\/I\/floor-16\.pdf/);
-  await expect(unit).toHaveAttribute('href', /plans\/sales\/I\/unit-01\.pdf/);
-  await page.goto('/?apt=GD-20-226');
-  await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toHaveAttribute('href', /plans\/sales\/II\/floor-16\.pdf/);
-  await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveAttribute('href', /plans\/sales\/II\/t2-unit-01\.pdf/);
+  await expect(floor).toHaveAttribute('href', /plans\/sales\/floor-20\.pdf/);
+  await expect(unit).toHaveAttribute('href', /plans\/sales\/unit-226\.pdf/);
+  await page.goto('/?apt=GD-17-191');
+  await expect(page.locator('#apt-card h2')).toContainText('191', { timeout: 20000 });
+  await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toBeVisible();
+  await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveCount(0);
+  await page.goto('/?apt=GD-32-416');
+  await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveCount(0);
 });
 
 test('Block I combination plans stay on the named apartments', async ({ page }) => {
@@ -343,7 +335,6 @@ test('Block I combination plans stay on the named apartments', async ({ page }) 
 });
 
 test('apartment card shows illustrative interiors for the type', async ({ page }) => {
-  test.skip(true, 'interior renders are added in the media step');
   await page.goto('/?apt=GD-20-226');
   const view = page.locator('#apt-card .interior-view');
   await expect(view).toBeVisible({ timeout: 50000 });
@@ -964,11 +955,11 @@ test('about dialog shows the Block III lobby and hallway renders', async ({ page
   await expect(view).toContainText('საილუსტრაციო რენდერი');
   await expect(view).toContainText('ლობი');
   const imgs = view.locator('img');
-  await expect(imgs).toHaveCount(6);
+  await expect(imgs).toHaveCount(5);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
   await expect(imgs.first()).toHaveAttribute('src', /lobby\/01\.webp/);
-  await expect(view.locator('a').nth(4)).toHaveAttribute('href', /lobby\/hallway\.webp/);
-  await expect(view.locator('a').nth(5)).toHaveAttribute('href', /lobby\/lifts\.webp/);
+  await expect(view.locator('a').nth(4)).toHaveAttribute('href', /lobby\/05\.webp/);
+  await expect(view.locator('a[href*="hallway"]')).toHaveCount(0);
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
   await expect(page.locator('#about .lobby-view')).toContainText('Lobby');
