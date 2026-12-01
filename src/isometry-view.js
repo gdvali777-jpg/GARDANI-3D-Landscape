@@ -29,8 +29,8 @@ export async function createIsometryView(opts) {
     });
     const badges = cfg.badges.map((b) => {
       const has = opts.block(b.id)?.has_data;
-      const fill = has ? '#8B9B46' : '#1c1322';
-      const color = has ? '#1c1322' : '#f4efe4';
+      const fill = has ? '#e27050' : '#1a1120';
+      const color = has ? '#1a1120' : '#f0ebd4';
       return `<g class="iso-badge" pointer-events="none" aria-hidden="true"><circle cx="${b.x}" cy="${b.y}" r="28" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="3"/><text x="${b.x}" y="${b.y}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${b.id.length > 2 ? 16 : 18}" font-weight="700" font-family="PingL, Effra, system-ui, sans-serif">${b.id}</text></g>`;
     });
     svg.innerHTML = floors.join('') + roofs.join('') + badges.join('');

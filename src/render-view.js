@@ -19,8 +19,8 @@ function blockBadge(id, poly, fit, hasData, lift) {
   // the name above the trace, on the slab; the night trace already reaches the roof.
   const cy = Math.max(12, y0 - span * lift);
   const r = fit > 0 ? Math.min(span * 0.09, Math.max(16, 15 / fit)) : 20;
-  const fill = hasData ? '#8a9b48' : '#1c1322';
-  const color = hasData ? '#1c1322' : '#efebd4';
+  const fill = hasData ? '#e27050' : '#1a1120';
+  const color = hasData ? '#1a1120' : '#f0ebd4';
   const sw = Math.max(1.2, r * 0.08);
   const font = (r * (id.length > 2 ? 0.62 : id.length > 1 ? 0.78 : 0.92)).toFixed(1);
   return `<g class="block-num" pointer-events="none" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="rgba(255,255,255,.92)" stroke-width="${sw}"/><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${font}" font-weight="700" font-family="PingL, Effra, system-ui, sans-serif">${id}</text></g>`;

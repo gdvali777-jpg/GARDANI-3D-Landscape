@@ -26,9 +26,9 @@ function towerRadius(T) {
 const C = {
   terracotta: 0xb06e4b, terracottaDark: 0x8e5236, cream: 0xebe3d2, fiber: 0xe7dfd0,
   glass: 0x30343a, ground: 0xe4e0d3, site: 0xd9d6c4, grass: 0xc3d5ad, road: 0xa7a49c, foot: 0xd2cdbf,
-  primary: 0x8a9b48, secondary: 0xe78e75, navy: 0x1c1322,
+  primary: 0xe27050, secondary: 0xa6c0c0, navy: 0x1a1120,
 };
-export const STATUS_COLOR = { available: 0x8a9b48, reserved: 0xe2a54b, queue: 0x4f6fa8, sold: 0xb5524a, nfs: 0x9a9a9a, unknown: 0x9a9a9a };
+export const STATUS_COLOR = { available: 0x2f7d4a, reserved: 0xe2a54b, queue: 0x4f6fa8, sold: 0xb5524a, nfs: 0x9a9a9a, unknown: 0x9a9a9a };
 
 const rand = (() => { let s = 1234567; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
 
