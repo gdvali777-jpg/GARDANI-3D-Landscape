@@ -25,7 +25,7 @@ async function clickFloor(page, floor) {
 
 test('commit marker is present', async ({ page }) => {
   await page.goto('/?view=render');
-  await expect(page.locator('meta[name="hisni-commit"]')).toHaveAttribute('content', /.+/);
+  await expect(page.locator('meta[name="gardani-commit"]')).toHaveAttribute('content', /.+/);
 });
 
 test('invalid quality is dropped from the address', async ({ page }) => {
@@ -36,7 +36,7 @@ test('invalid quality is dropped from the address', async ({ page }) => {
 
 test('maps link, places name, and block wording stay', async ({ page }) => {
   await page.goto('/?view=3d');
-  const map = page.locator('#map-share a[href="https://maps.app.goo.gl/FuXM3omkpV5rqm5J7"]');
+  const map = page.locator('#map-share a[href="https://maps.app.goo.gl/netTFqi4DqqbpUyJA"]');
   await expect(map).toHaveAttribute('target', '_blank');
   await expect(map).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#places-btn')).toHaveText('ინფრასტრუქტურა');
@@ -209,9 +209,9 @@ test('phone 3d: first tap frames a floor range, second tap opens that floor', as
   await tapFloor(page, 'II', 35);
   const label = page.locator('#scene-range');
   await expect(label).toBeVisible();
-  await expect(label).toHaveAttribute('data-lo', '27');
-  await expect(label).toHaveAttribute('data-hi', '36');
-  await expect(label).toContainText('სართულები 27–36');
+  await expect(label).toHaveAttribute('data-lo', '28');
+  await expect(label).toHaveAttribute('data-hi', '37');
+  await expect(label).toContainText('სართულები 28–37');
   await expect(page.locator('#explorer')).toHaveClass(/is-collapsed/);
   await stableScenePoint(page, 'II', 35);
   await tapFloor(page, 'II', 35);
@@ -257,9 +257,9 @@ test('phone 3d: floors 27–36 stay above the bottom panel', async ({ page }, in
     const point = await stableScenePoint(page, block, 35);
     await assertOnCanvas(page, point);
     await tapFloor(page, block, 35);
-    await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '27');
+    await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '28');
     await expect.poll(async () => {
-      const fit = await rangeFit(page, block, 27, 36);
+      const fit = await rangeFit(page, block, 28, 37);
       return fit.missing === 0 && fit.abovePanel && fit.belowHeader && fit.minGap >= 24 && !fit.overlap;
     }, { timeout: 8000 }).toBe(true);
     await page.evaluate((id) => window.__hisni.S.focusFloorSpan(id, 6, 15), block);
@@ -522,23 +522,23 @@ test('visible text and image alts do not say tower', async ({ page }) => {
   });
   expect(hit.text).toBe(false);
   expect(hit.alts).toBe(false);
-  await expect(page.locator('#render-frame-label')).toHaveText('4 ბლოკი');
-  await expect(page.locator('#render-img')).toHaveAttribute('alt', '4 ბლოკი');
+  await expect(page.locator('#render-frame-label')).toHaveText('საილუსტრაციო ხედი');
+  await expect(page.locator('#render-img')).toHaveAttribute('alt', 'საილუსტრაციო ხედი');
 });
 
 test('english and russian range labels', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'one phone width');
   await page.goto('/?lang=en&view=render');
-  await expect(page.locator('#render-frame-label')).toHaveText('4 blocks');
-  await expect(page.locator('#render-img')).toHaveAttribute('alt', '4 blocks');
+  await expect(page.locator('#render-frame-label')).toHaveText('Illustrative view');
+  await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Illustrative view');
   await page.locator('#block-btn').click();
   await page.locator('#block-menu button[data-block="II"]').click();
   await page.locator('#render-svg [data-floor="35"]').first().waitFor();
   await clickFloor(page, '35');
   await expect(page.locator('#floor-range')).toHaveText('Floors 27–36');
   await page.goto('/?lang=ru&view=render');
-  await expect(page.locator('#render-frame-label')).toHaveText('4 блока');
-  await expect(page.locator('#render-img')).toHaveAttribute('alt', '4 блока');
+  await expect(page.locator('#render-frame-label')).toHaveText('Иллюстративный вид');
+  await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Иллюстративный вид');
   await page.locator('#block-btn').click();
   await page.locator('#block-menu button[data-block="II"]').click();
   await page.locator('#render-svg [data-floor="35"]').first().waitFor();
@@ -552,7 +552,7 @@ test('phone: Hisni sits beside the burger and the overview starts closed', async
   await page.locator('#viewport canvas').waitFor();
   const btn = page.locator('#hisni-panel');
   await expect(btn).toBeVisible();
-  await expect(btn).toHaveText('ჰისნი');
+  await expect(btn).toHaveText('გარდანი');
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#intro')).toBeHidden();
   const place = await page.evaluate(() => {
@@ -571,7 +571,7 @@ test('phone: Hisni sits beside the burger and the overview starts closed', async
   expect(place.covered).toBe(false);
   await btn.click();
   await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#intro h1')).toContainText('ჰისნი');
+  await expect(page.locator('#intro h1')).toContainText('გარდანი');
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
   await btn.click();
   await expect(page.locator('#intro')).toBeHidden();
@@ -583,9 +583,9 @@ test('phone: Hisni sits beside the burger and the overview starts closed', async
 test('phone: the Hisni button follows the language', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'one phone width');
   await page.goto('/?lang=en&view=3d');
-  await expect(page.locator('#hisni-panel')).toHaveText('Hisni');
+  await expect(page.locator('#hisni-panel')).toHaveText('Gardani');
   await page.goto('/?lang=ru&view=3d');
-  await expect(page.locator('#hisni-panel')).toHaveText('Хисни');
+  await expect(page.locator('#hisni-panel')).toHaveText('Гардани');
 });
 
 test('the project card closes with X and reopens from the bar', async ({ page }, info) => {
@@ -648,7 +648,7 @@ test('desktop: the overview stays open and the bar has no Hisni button', async (
   await page.goto('/?view=3d');
   await expect(page.locator('#hisni-panel')).toBeHidden();
   await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#intro h1')).toContainText('ჰისნი');
+  await expect(page.locator('#intro h1')).toContainText('გარდანი');
   await page.locator('#layers-toggle').click();
   await expect(page.locator('#layer-options')).toBeVisible();
 });
@@ -839,8 +839,8 @@ test('phone 3d: floor 8 in a range is clear of the call circle', async ({ page }
   await page.waitForTimeout(1100);
   await stableScenePoint(page, 'I', 8);
   await tapFloor(page, 'I', 8);
-  await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '6');
-  await expect(page.locator('#scene-range')).toHaveAttribute('data-hi', '15');
+  await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '5');
+  await expect(page.locator('#scene-range')).toHaveAttribute('data-hi', '14');
   await expect.poll(async () => page.evaluate(() => {
     const p = window.__hisni.S.floorScreenPoint('I', 8);
     if (!p) return '';
@@ -942,7 +942,7 @@ test('about dialog shows the Block III lobby and hallway renders', async ({ page
   await page.locator('#about-open').click();
   const view = page.locator('#about .lobby-view');
   await expect(view).toBeVisible();
-  await expect(view).toContainText('ბლოკი III');
+  await expect(view).toContainText('საილუსტრაციო რენდერი');
   await expect(view).toContainText('ლობი');
   const imgs = view.locator('img');
   await expect(imgs).toHaveCount(6);
@@ -952,11 +952,11 @@ test('about dialog shows the Block III lobby and hallway renders', async ({ page
   await expect(view.locator('a').nth(5)).toHaveAttribute('href', /lobby\/lifts\.webp/);
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .lobby-view')).toContainText('Lobby and hallway');
-  await expect(page.locator('#about .lobby-view')).toContainText('Block III');
+  await expect(page.locator('#about .lobby-view')).toContainText('Lobby');
+  await expect(page.locator('#about .lobby-view')).toContainText('Illustrative render.');
   await page.goto('/?lang=ru&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .lobby-view')).toContainText('Лобби и коридор');
+  await expect(page.locator('#about .lobby-view')).toContainText('Лобби');
 });
 
 test('about dialog shows official block facts and leaves out block IV', async ({ page }) => {
@@ -965,30 +965,21 @@ test('about dialog shows official block facts and leaves out block IV', async ({
   const facts = page.locator('#about .block-facts');
   await expect(facts).toBeVisible();
   await expect(page.locator('#about .eyebrow')).toHaveText('ბიოგრაფი ლივინგ');
+  await expect(facts.locator('[data-facts="GD"]')).toHaveCount(1);
   await expect(facts.locator('[data-facts="IV"]')).toHaveCount(0);
-  await expect(facts).toContainText('527');
-  await expect(facts).toContainText('18467');
+  await expect(facts).toContainText('495');
+  await expect(facts).toContainText('135');
   await expect(facts).toContainText('2,95');
-  await expect(facts).toContainText('ბლოკი IV არ შედის');
-  await facts.locator('[data-facts="II"]').click();
-  await expect(facts).toContainText('122.5');
-  await expect(facts).toContainText('950.72');
-  await expect(facts).toContainText('1 - 1');
-  await expect(facts).not.toContainText('527');
-  await facts.locator('[data-facts="III"]').click();
-  await expect(facts).toContainText('589');
-  await expect(facts).toContainText('32.000');
-  await expect(facts).toContainText('9750');
-  await expect(facts).toContainText('2,93');
-  await expect(facts).not.toContainText('527');
+  await expect(facts).toContainText('245');
+  await expect(facts).toContainText('ოფისი და კომერციული ნაჩვენებია მხოლოდ წარწერად');
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .block-facts')).toContainText('Total apartments 527');
-  await expect(page.locator('#about .block-facts')).toContainText('Phase II');
+  await expect(page.locator('#about .block-facts')).toContainText('495 apartments');
+  await expect(page.locator('#about .block-facts')).toContainText('December 2029');
   await page.goto('/?lang=ru&view=3d');
   await page.locator('#about-open').click();
-  await expect(page.locator('#about .block-facts')).toContainText('Всего квартир 527');
-  await expect(page.locator('#about .block-facts')).toContainText('II фаза');
+  await expect(page.locator('#about .block-facts')).toContainText('495 квартир');
+  await expect(page.locator('#about .block-facts')).toContainText('Декабрь 2029');
 });
 
 test('english and russian Hisni panels have no call button', async ({ page }, info) => {
@@ -1008,14 +999,14 @@ test('english and russian Hisni panels have no call button', async ({ page }, in
 test('a missing chunk reloads once, then explains', async ({ page }, info) => {
   await page.goto('/?view=3d&block=II');
   await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
-  await page.evaluate(() => sessionStorage.removeItem('hisni-chunk-reload'));
+  await page.evaluate(() => sessionStorage.removeItem('gardani-chunk-reload'));
   const reloaded = page.waitForURL(/view=block/);
   await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
   await reloaded;
   await expect(page).toHaveURL(/block=II/);
   await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
   await page.evaluate(() => {
-    sessionStorage.setItem('hisni-chunk-reload', '1');
+    sessionStorage.setItem('gardani-chunk-reload', '1');
     window.dispatchEvent(new Event('vite:preloadError'));
   });
   const note = page.locator('#chunk-error');
@@ -1028,14 +1019,14 @@ test('a missing chunk reloads once, then explains', async ({ page }, info) => {
     await page.goto('/?lang=en&view=3d');
     await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
     await page.evaluate(() => {
-      sessionStorage.setItem('hisni-chunk-reload', '1');
+      sessionStorage.setItem('gardani-chunk-reload', '1');
       window.dispatchEvent(new Event('vite:preloadError'));
     });
     await expect(page.locator('#chunk-error')).toContainText('could not load');
     await page.goto('/?lang=ru&view=3d');
     await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
     await page.evaluate(() => {
-      sessionStorage.setItem('hisni-chunk-reload', '1');
+      sessionStorage.setItem('gardani-chunk-reload', '1');
       window.dispatchEvent(new Event('vite:preloadError'));
     });
     await expect(page.locator('#chunk-error')).toContainText('не загрузилась');

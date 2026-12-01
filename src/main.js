@@ -9,6 +9,7 @@ import { planFiles, combinedFile } from './plan-pdfs.js';
 import { BLOCK_FACT_IDS, BLOCK_FACTS, factLine } from './block-facts.js';
 import { LOBBY_SHOTS } from './lobby.js';
 import { validAptId, validBlock, validFloor, validLight, validQuality, validView } from './params.js';
+import { PROJECT } from './project.config.js';
 
 const BASE = import.meta.env.BASE_URL;
 const $ = (s, r = document) => r.querySelector(s);
@@ -33,7 +34,7 @@ const snapDate = () => {
 const orientLabel = (o) => (STRINGS[getLang()].dirs || {})[o] || o;
 const fmtUsd = (n) => (n == null ? '—' : '$' + fmtNum(n));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CHUNK_KEY = 'hisni-chunk-reload';
+const CHUNK_KEY = PROJECT.storage.chunk;
 let chunkReloading = false;
 function isChunkError(reason) {
   const text = `${reason?.name || ''} ${reason?.message || reason || ''}`;
@@ -142,10 +143,10 @@ state.filters = defaultFilters();
 // ---------- i18n ----------
 function publishCommit() {
   const sha = import.meta.env.VITE_COMMIT || 'dev';
-  let meta = document.querySelector('meta[name="hisni-commit"]');
+  let meta = document.querySelector(`meta[name="${PROJECT.commitMeta}"]`);
   if (!meta) {
     meta = document.createElement('meta');
-    meta.setAttribute('name', 'hisni-commit');
+    meta.setAttribute('name', PROJECT.commitMeta);
     document.head.appendChild(meta);
   }
   meta.setAttribute('content', sha);
@@ -156,6 +157,8 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', `${el.textContent.trim()} ${t(el.dataset.i18nAria)}`); el.title = t(el.dataset.i18nAria); });
   $('#lang').textContent = t('lang');
+  const brand = document.querySelector('a.brand');
+  if (brand) brand.href = `https://biograpi.ge/${getLang()}/gardani`;
   $('#lang').setAttribute('aria-label', getLang() === 'ka' ? t('langToEn') : t('langToKa'));
   $('#about-open')?.setAttribute('aria-label', t('about'));
   $('#hint-ok')?.setAttribute('aria-label', t('close'));
@@ -201,14 +204,14 @@ function applyI18n() {
   paintMapShare();
   paintLeadSending();
 }
-const MAPS_URL = 'https://maps.app.goo.gl/FuXM3omkpV5rqm5J7';
+const MAPS_URL = PROJECT.map.google;
 function paintMapShare() {
   $('#map-open')?.setAttribute('aria-label', t('googleMaps'));
   $('#map-share-btn')?.setAttribute('aria-label', t('share'));
 }
 async function shareMap() {
   if (navigator.share) {
-    try { await navigator.share({ title: 'Hisni', url: MAPS_URL }); return; }
+    try { await navigator.share({ title: PROJECT.name.en, url: MAPS_URL }); return; }
     catch (err) { if (err && err.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(MAPS_URL); }
@@ -367,7 +370,7 @@ function paintHisniButton() {
 }
 function setOverviewOpen(open) {
   document.documentElement.classList.toggle('overview-shut', !open);
-  try { sessionStorage.setItem('hisni-overview', open ? 'open' : 'shut'); } catch { /* private mode */ }
+  try { sessionStorage.setItem(PROJECT.storage.overview, open ? 'open' : 'shut'); } catch { /* private mode */ }
   paintHisniButton();
   state.scene?.request();
 }
@@ -648,7 +651,7 @@ document.addEventListener('click', (e) => {
 let floorRange = null;
 function phoneBands() { return matchMedia('(max-width: 768px)').matches; }
 function floorWindow(floor) {
-  const min = 6, max = 36, span = 10;
+  const min = PROJECT.geometry.residentialFrom, max = PROJECT.geometry.residentialTo, span = 10;
   let hi = Math.min(max, Math.max(floor + 4, min + span - 1));
   let lo = hi - span + 1;
   if (lo < min) { lo = min; hi = Math.min(max, lo + span - 1); }
@@ -1326,7 +1329,7 @@ function renderFilters() {
       <fieldset><legend>${t('rooms')}</legend><div class="seg">${kinds.map((k) => `<label><input type="checkbox" name="kind" value="${k}" ${f.kinds.has(k) ? 'checked' : ''}/><span>${kindLabel(k)}</span></label>`).join('')}</div></fieldset>
       <fieldset><legend>${t('status')}</legend><div class="seg">${sts.map((k) => `<label><input type="checkbox" name="status" value="${k}" ${f.statuses.has(k) ? 'checked' : ''}/><span><i class="dot ${k}"></i>${statusLabel(k)}</span></label>`).join('')}</div></fieldset>
       <fieldset><legend>${t('areaRange')}</legend><div class="range"><input name="areaMin" inputmode="decimal" placeholder="${t('min')} ${Math.floor(Math.min(...state.doc.apartments.map((x) => x.area)))}" value="${f.areaMin}" aria-label="${t('areaRange')} min"/><input name="areaMax" inputmode="decimal" placeholder="${t('max')} ${Math.ceil(Math.max(...state.doc.apartments.map((x) => x.area)))}" value="${f.areaMax}" aria-label="${t('areaRange')} max"/></div></fieldset>
-      <fieldset><legend>${t('floorRange')}</legend><div class="range"><input name="floorMin" inputmode="numeric" placeholder="6" value="${f.floorMin}" aria-label="${t('floorRange')} min"/><input name="floorMax" inputmode="numeric" placeholder="36" value="${f.floorMax}" aria-label="${t('floorRange')} max"/></div></fieldset>
+      <fieldset><legend>${t('floorRange')}</legend><div class="range"><input name="floorMin" inputmode="numeric" placeholder="${PROJECT.geometry.residentialFrom}" value="${f.floorMin}" aria-label="${t('floorRange')} min"/><input name="floorMax" inputmode="numeric" placeholder="${PROJECT.geometry.residentialTo}" value="${f.floorMax}" aria-label="${t('floorRange')} max"/></div></fieldset>
       <fieldset><legend>${t('priceRange')}</legend><div class="range"><input name="priceMin" inputmode="numeric" placeholder="${t('min')}" value="${f.priceMin}" aria-label="${t('priceRange')} min"/><input name="priceMax" inputmode="numeric" placeholder="${t('max')}" value="${f.priceMax}" aria-label="${t('priceRange')} max"/></div></fieldset>
     </form>
     <p><b>${shownCount}</b> ${t('results')}</p>
@@ -1604,11 +1607,11 @@ document.addEventListener('click', (e) => {
 function tourCards() {
   return `<h3>${t('tour')}</h3><div class="tour-cards">${[1, 2, 3].map((n) => `<button type="button" class="tour-card" data-tour-view="${n}"><img src="${BASE}tour/thumbs/v${n}.webp" alt="" /><span class="tour-badge">360°</span><span class="tour-card-name">${t('tourScene')} ${n}</span></button>`).join('')}</div>`;
 }
-let factsBlock = 'I';
+let factsBlock = PROJECT.block.id;
 function factsHtml() {
   const lang = getLang();
   const text = (line) => esc(factLine(line, lang));
-  const tabs = BLOCK_FACT_IDS.map((id) => `<button type="button" data-facts="${id}" aria-pressed="${id === factsBlock}">${esc(t('block'))} ${id}</button>`).join('');
+  const tabs = BLOCK_FACT_IDS.map((id) => `<button type="button" data-facts="${id}" aria-pressed="${id === factsBlock}">${esc(id === PROJECT.block.id ? PROJECT.name[lang] : `${t('block')} ${id}`)}</button>`).join('');
   const body = (BLOCK_FACTS[factsBlock] || []).map((section) => `<h4>${text(section.title)}</h4><dl>${section.rows.map((item) => `<div><dt>${text(item.label)}</dt><dd>${item.lines.map((line) => (line.href ? `<a href="${esc(line.href)}" target="_blank" rel="noopener">${text(line)}</a>` : text(line))).join('<br>')}</dd></div>`).join('')}</dl>`).join('');
   return `<section class="block-facts" id="block-facts"><h3>${esc(t('factsTitle'))}</h3><div class="fact-switch" role="group" aria-label="${esc(t('factsTitle'))}">${tabs}</div>${body}<p class="note">${esc(t('factsSource'))}</p></section>`;
 }
@@ -1869,7 +1872,7 @@ $('#hisni-panel')?.addEventListener('click', () => {
 matchMedia('(max-width: 768px)').addEventListener('change', (e) => {
   if (!e.matches) { paintHisniButton(); return; }
   let saved = null;
-  try { saved = sessionStorage.getItem('hisni-overview'); } catch { /* private mode */ }
+  try { saved = sessionStorage.getItem(PROJECT.storage.overview); } catch { /* private mode */ }
   if (saved !== 'open') document.documentElement.classList.add('overview-shut');
   paintHisniButton();
   state.scene?.request();

@@ -122,7 +122,9 @@ button { cursor: pointer; }
 /* 5.1 Header (app bar): brand | navigation | actions — one row on wide screens. */
 .header { position: absolute; top: var(--top-safe); left: var(--edge); right: var(--edge); display: flex; align-items: center; gap: var(--space-2); pointer-events: none; z-index: var(--z-chrome); }
 .header > * { pointer-events: auto; }
-.brand { display: inline-flex; align-items: center; min-height: var(--control-h); flex: none; margin-right: var(--space-2); }
+.brand { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: var(--control-h); flex: none; margin-right: var(--space-2); line-height: 1.05; text-decoration: none; color: inherit; }
+.brand-name { font-weight: 700; font-size: 18px; letter-spacing: .04em; }
+.brand-sub { font-size: 10px; letter-spacing: .08em; opacity: .75; }
 .brand img { height: 44px; width: auto; max-width: 150px; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .16)); }
 .header-nav, .block-picker { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .header-right { display: flex; align-items: center; gap: var(--space-2); flex: none; margin-left: auto; }

@@ -17,9 +17,9 @@
       "placeholder": false,
       "focal": [0.5, 0.45],
       "label": {
-        "ka": "4 ბლოკი",
-        "en": "4 blocks",
-        "ru": "4 блока"
+        "ka": "საილუსტრაციო ხედი",
+        "en": "Illustrative view",
+        "ru": "Иллюстративный вид"
       },
       "blocks": {
         "I": [
@@ -101,9 +101,9 @@
       "placeholder": false,
       "focal": [0.46, 0.4],
       "label": {
-        "ka": "4 ბლოკი",
-        "en": "4 blocks",
-        "ru": "4 блока"
+        "ka": "საილუსტრაციო ხედი",
+        "en": "Illustrative view",
+        "ru": "Иллюстративный вид"
       },
       "blocks": {
         "IV": [

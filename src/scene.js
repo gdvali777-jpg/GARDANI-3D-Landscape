@@ -2,11 +2,26 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GroundedSkybox } from 'three/examples/jsm/objects/GroundedSkybox.js';
 import { floorBandState } from './floor-match.js';
+import { PROJECT, floorElevation, floorTop } from './project.config.js';
 
-export const FLOOR_H = 3.45;
-export const FLOORS = 36;
-export const PODIUM_H = 4 * FLOOR_H;          // floors 1–4 (mall, parking, fitness); terrace on level 5
-const TOP_Y = FLOORS * FLOOR_H;               // 124.2 m + 3 m crown ≈ 127.3 m (info card)
+export const FLOOR_H = PROJECT.geometry.floorToFloorM;
+export const FLOORS = PROJECT.geometry.aboveGround;
+export const PODIUM_H = PROJECT.geometry.podiumTopM;
+const RES_FROM = PROJECT.geometry.residentialFrom;
+const RES_TO = PROJECT.geometry.residentialTo;
+const SHAFT_TOP = floorTop(RES_TO);
+const TOP_Y = PROJECT.geometry.structuralHeightM;
+
+function towerOutline(T) {
+  if (T.shape === 'poly' && T.poly?.length >= 3) return T.poly;
+  if (T.shape === 'ellipse') return ellipsePts(T.a, T.b);
+  return rrectPts(T.w, T.d, 13);
+}
+function towerRadius(T) {
+  if (T.shape === 'ellipse') return Math.max(T.a, T.b);
+  if (T.shape === 'poly' && T.poly?.length) return Math.max(...T.poly.map(([x, z]) => Math.hypot(x, z)));
+  return Math.hypot(T.w || 0, T.d || 0) / 2;
+}
 
 const C = {
   terracotta: 0xb06e4b, terracottaDark: 0x8e5236, cream: 0xebe3d2, fiber: 0xe7dfd0,
@@ -264,12 +279,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   for (let i = 0; i < 26; i++) { const x = -110 + rand() * 230, z = -20 + rand() * 80; if (pointIn([x, z], podPoly)) patches.push(new THREE.CircleGeometry(3 + rand() * 5, 12).rotateX(-Math.PI / 2).translate(x, PODIUM_H + 0.05, z)); }
   if (patches.length) { const pm = new THREE.Mesh(mergeGeos(patches), new THREE.MeshStandardMaterial({ color: 0x82975e, roughness: 1 })); layers.project.add(pm); projectDress.push(pm); }
 
-  // football pitch in the yard + padel courts on the terrace (positions from the master plan)
-  const court = (x, z, w, d, rot, y, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 })); m.position.set(x, y, z); m.rotation.y = rot; m.receiveShadow = true; layers.project.add(m); projectDress.push(m); };
-  court(-38, -47, 40, 22, THREE.MathUtils.degToRad(5), 0.2, 0x6f9a52);
-  court(64, -20, 20, 10, THREE.MathUtils.degToRad(-4), PODIUM_H + 0.1, 0x4f7db0);
-  court(-71, 5, 20, 10, THREE.MathUtils.degToRad(-35), PODIUM_H + 0.1, 0x4f7db0);
-
+  // One residential shaft. Parking, commercial and the floor-4 office stay inside the podium as labels.
   // Hisni towers stand out: window facade and a slab edge on each floor.
   // Availability is a green or red tint over that facade. Context buildings stay plain.
   const BAND_GREEN = 0x8b9b46;
@@ -279,26 +289,26 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   const floorBands = [];
   for (const T of ctx.towers) {
     const g = new THREE.Group(); g.position.set(T.x, 0, T.z); g.rotation.y = THREE.MathUtils.degToRad(T.rot);
-    const outline = T.shape === 'ellipse' ? ellipsePts(T.a, T.b) : rrectPts(T.w, T.d, 13);
+    const outline = towerOutline(T);
     const body = offsetPts(outline, -0.6);
     const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5), gclip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1e5);
     const tex = ft.day.clone(); tex.repeat.set(1 / 16, 1 / 8); tex.needsUpdate = true;
     const bodyMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.05, clippingPlanes: [clip] });
-    const bodyMesh = new THREE.Mesh(stripGeo(body, PODIUM_H, TOP_Y, 1.9, FLOOR_H), bodyMat); bodyMesh.castShadow = !weak; bodyMesh.receiveShadow = true;
+    const bodyMesh = new THREE.Mesh(stripGeo(body, PODIUM_H, SHAFT_TOP, 1.9, FLOOR_H), bodyMat); bodyMesh.castShadow = !weak; bodyMesh.receiveShadow = true;
     bodyMesh.userData = { kind: 'tower', id: T.id }; g.add(bodyMesh);
     const slabGeo = extrudeY(offsetPts(outline, 0.12), 0, 0.28, { curveSegments: 4 });
     const slabMat = new THREE.MeshStandardMaterial({ color: C.fiber, roughness: 0.85, clippingPlanes: [clip] });
-    const nSl = FLOORS - 4;
+    const nSl = RES_TO - RES_FROM + 1;
     const slabs = new THREE.InstancedMesh(slabGeo, slabMat, nSl);
     const m4 = new THREE.Matrix4();
-    for (let i = 0; i < nSl; i++) { m4.makeTranslation(0, PODIUM_H + i * FLOOR_H + FLOOR_H - 0.28, 0); slabs.setMatrixAt(i, m4); }
+    for (let i = 0; i < nSl; i++) { m4.makeTranslation(0, floorTop(RES_FROM + i) - 0.28, 0); slabs.setMatrixAt(i, m4); }
     slabs.castShadow = !weak;
     slabs.raycast = () => {};
     g.add(slabs);
-    for (let floor = 6; floor <= FLOORS; floor++) {
+    for (let floor = RES_FROM; floor <= RES_TO; floor++) {
       const state = floorBandState(apartments, T.id, floor);
       const gap = 0.22;
-      const y0 = (floor - 1) * FLOOR_H + gap / 2;
+      const y0 = floorElevation(floor) + gap / 2;
       const mat = new THREE.MeshStandardMaterial({
         color: state === 'free' ? BAND_GREEN : BAND_RED,
         transparent: true,
@@ -311,7 +321,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
         polygonOffsetUnits: -2,
         clippingPlanes: [clip],
       });
-      const band = new THREE.Mesh(stripGeo(offsetPts(outline, 0.2), y0, y0 + FLOOR_H - gap, 8, 8), mat);
+      const band = new THREE.Mesh(stripGeo(offsetPts(outline, 0.2), y0, floorTop(floor) - gap / 2, 8, 8), mat);
       band.castShadow = false;
       band.visible = state !== 'nodata';
       band.userData = { kind: 'floor', id: T.id, floor };
@@ -319,12 +329,12 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
       floorBands.push(band);
     }
     const roofG = new THREE.Group();
-    const roof = new THREE.Mesh(flatShapeGeo(outline, TOP_Y + 0.1), new THREE.MeshStandardMaterial({ color: 0x8f8a83, roughness: 0.9 }));
+    const roof = new THREE.Mesh(flatShapeGeo(outline, SHAFT_TOP + 0.1), new THREE.MeshStandardMaterial({ color: 0x8f8a83, roughness: 0.9 }));
     roofG.add(roof);
-    const crown = new THREE.Mesh(stripGeo(offsetPts(outline, 0.2), TOP_Y, TOP_Y + 3.1, 4, 4), new THREE.MeshStandardMaterial({ color: C.terracottaDark, roughness: 0.7, side: THREE.DoubleSide }));
+    const crown = new THREE.Mesh(stripGeo(offsetPts(outline, 0.2), SHAFT_TOP, TOP_Y, 4, 4), new THREE.MeshStandardMaterial({ color: C.terracottaDark, roughness: 0.7, side: THREE.DoubleSide }));
     roofG.add(crown);
     const mech = new THREE.Mesh(new THREE.BoxGeometry(T.shape === 'ellipse' ? 16 : 14, 4.5, 7), new THREE.MeshStandardMaterial({ color: 0xdcd6c9, roughness: 0.9 }));
-    mech.position.y = TOP_Y + 2.3;
+    mech.position.y = (SHAFT_TOP + TOP_Y) / 2;
     roofG.add(mech);
     roofG.traverse((o) => { if (o.isMesh) { o.castShadow = !weak; o.userData = { kind: 'roof', id: T.id }; } });
     g.add(roofG);
@@ -385,7 +395,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   function buildFloor(towerId, floor, apts, colorFor) {
     disposeFloor();
     const tw = towers.get(towerId); const { T } = tw; floorGroup.position.copy(tw.group.position); floorGroup.rotation.copy(tw.group.rotation);
-    const y0 = (floor - 1) * FLOOR_H;
+    const y0 = floorElevation(floor) ?? (floor - 1) * FLOOR_H;
     const slab = new THREE.Mesh(flatShapeGeo(offsetPts(tw.outline, 0.2), y0 + 0.02), new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.9 })); slab.receiveShadow = true; floorGroup.add(slab);
     const slabSide = new THREE.Mesh(stripGeo(offsetPts(tw.outline, 0.2), y0 - 0.35, y0 + 0.02, 4, 4), new THREE.MeshStandardMaterial({ color: C.fiber })); floorGroup.add(slabSide);
     const A = (T.a ?? T.w / 2) - 0.9, B = (T.b ?? T.d / 2) - 0.9;
@@ -1507,7 +1517,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
     const avail = botLimit - topLimit;
     const dir = new THREE.Vector3(-0.42, 0.08, 1).normalize();
     const front = dir.clone(); front.y = 0; if (front.lengthSq() > 0) front.normalize();
-    const rad = T.shape === 'ellipse' ? Math.max(T.a, T.b) : Math.hypot(T.w, T.d) / 2;
+    const rad = towerRadius(T);
     const high = new THREE.Vector3(p.x, yHigh, p.z).addScaledVector(front, rad * 0.9);
     const low = new THREE.Vector3(p.x, yLow, p.z).addScaledVector(front, rad * 0.9);
     const span = Math.max(FLOOR_H, yHigh - yLow);
@@ -1536,10 +1546,10 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   }
   function fitBlock(id) {
     if (matchMedia('(min-width: 769px)').matches) return;
-    frameTowerSpan(id, 5 * FLOOR_H, TOP_Y + 3.2);
+    frameTowerSpan(id, PODIUM_H, TOP_Y);
   }
   function focusFloorSpan(id, lo, hi) {
-    frameTowerSpan(id, (lo - 1) * FLOOR_H, hi * FLOOR_H);
+    frameTowerSpan(id, floorElevation(lo) ?? (lo - 1) * FLOOR_H, floorTop(hi) ?? hi * FLOOR_H);
   }
   function floorScreenPoint(id, floor) {
     const band = floorBands.find((b) => b.userData.id === id && b.userData.floor === floor && b.visible);
@@ -1583,7 +1593,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   function focusFloor(id, floor) {
     const tw = towers.get(id); if (!tw) return;
     const p = tw.group.position;
-    const y = (floor - 1) * FLOOR_H + FLOOR_H * 0.4;
+    const y = (floorElevation(floor) ?? (floor - 1) * FLOOR_H) + FLOOR_H * 0.4;
     if (realCam && realView) {
       rememberView();
       flyTo(new THREE.Vector3(...realView.pos), new THREE.Vector3(p.x, y, p.z), 0.8);
