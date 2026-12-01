@@ -1,9 +1,8 @@
 name: Refresh inventory
 
-# Copied with the Hisni codebase. Gardani has no live catalog connection.
-# The hourly schedule is removed. This job does not call any catalog and does not
-# read BITRIX_WEBHOOK_URL. Do not enable a refresh until GD approves it.
-# The unused script remains at scripts/refresh-inventory.mjs.
+# Manual only. The schedule stays off.
+# This job does not call a catalog and does not read a webhook.
+# Apartment data updates arrive later as [DATA] pull requests.
 
 on:
   workflow_dispatch:
