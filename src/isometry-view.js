@@ -1,9 +1,8 @@
-// The 3D view's picture is the white SharePoint facade isometry.
-// Floor shapes stay the paths from biograpi.ge /ka/block/hisni/hi1.
-// The SVG viewBox maps that page's coordinates onto the larger white file
-// (scale 16/9, origin shifted by +53.81, -110.333). Green and red are ours.
+// Gardani facade drawing. Floor shapes are the 33 outlines from the public block page.
+// Green and red are ours.
 
 import { floorIsGreen } from './floor-match.js';
+import { PROJECT } from './project.config.js';
 
 const BASE = import.meta.env.BASE_URL;
 const GREEN = 'rgba(139, 155, 70, 0.55)';
@@ -48,8 +47,8 @@ export async function createIsometryView(opts) {
   }
 
   // Same mobile rule as the render bands. Desktop still opens the floor on the first tap.
-  const FLOOR_MIN = 6;
-  const FLOOR_MAX = 36;
+  const FLOOR_MIN = PROJECT.geometry.residentialFrom;
+  const FLOOR_MAX = PROJECT.geometry.residentialTo;
   let range = null;
   let suppress = 0;
   function phoneFloors() {
