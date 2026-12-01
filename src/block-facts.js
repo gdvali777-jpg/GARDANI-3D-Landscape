@@ -1,3 +1,5 @@
+import { PROJECT } from './project.config.js';
+
 // Gardani info card and brochure. Numbers are copied from those sources, not calculated.
 // Office (floor 4) and the semi-ground commercial space are labels only.
 const L = (ka, en, ru) => ({ ka, en, ru });
@@ -48,7 +50,7 @@ const facts = [
     row(L('ავტობუსის გაჩერება', 'Bus stop', 'Автобусная остановка'), [L('1 წუთი', '1 minute', '1 минута')]),
     row(L('დასრულება', 'Completion', 'Завершение'), [L('2029 წლის დეკემბერი', 'December 2029', 'Декабрь 2029')]),
     row(L('ჩაბარების კონდიცია', 'Handover', 'Состояние передачи'), [L('მწვანე კარკასი', 'Green frame', 'Зелёный каркас')]),
-    row(L('რუკა', 'Map', 'Карта'), [{ ...S('https://maps.app.goo.gl/netTFqi4DqqbpUyJA'), href: 'https://maps.app.goo.gl/netTFqi4DqqbpUyJA' }]),
+    row(L('რუკა', 'Map', 'Карта'), [{ ...S(PROJECT.map.google), href: PROJECT.map.google }]),
   ]),
 ];
 

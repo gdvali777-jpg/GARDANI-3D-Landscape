@@ -35,7 +35,7 @@ test('invalid quality is dropped from the address', async ({ page }) => {
 
 test('maps link, places name, and block wording stay', async ({ page }) => {
   await page.goto('/?view=3d');
-  const map = page.locator('#map-share a[href="https://maps.app.goo.gl/netTFqi4DqqbpUyJA"]');
+  const map = page.locator('#map-share a[href="https://maps.app.goo.gl/Jhi3RBRzhC81izEPA"]');
   await expect(map).toHaveAttribute('target', '_blank');
   await expect(map).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#places-btn')).toHaveText('ინფრასტრუქტურა');
@@ -1016,6 +1016,9 @@ test('about dialog shows official block facts and leaves out block IV', async ({
   await expect(facts).not.toContainText('პარკინგ');
   await expect(facts).not.toContainText('245');
   await expect(facts).toContainText('ოფისი და კომერციული ნაჩვენებია მხოლოდ წარწერად');
+  const map = facts.locator('a[href="https://maps.app.goo.gl/Jhi3RBRzhC81izEPA"]');
+  await expect(map).toHaveAttribute('target', '_blank');
+  await expect(map).toHaveAttribute('rel', /noopener/);
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
   await expect(page.locator('#about .block-facts')).toContainText('495 apartments');
