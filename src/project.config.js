@@ -38,8 +38,8 @@ export const PROJECT = {
   // Layout plate L13. Every other residential floor uses plate L5.
   l13Floors: [13, 14, 25, 26, 36, 37],
   map: {
-    lat: 41.7864064,
-    lng: 44.8206962,
+    lat: 41.78911,
+    lng: 44.81861,
     google: 'https://maps.app.goo.gl/Jhi3RBRzhC81izEPA',
   },
   address: {
