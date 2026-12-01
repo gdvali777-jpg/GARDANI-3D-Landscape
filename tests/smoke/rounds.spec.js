@@ -339,6 +339,8 @@ test('apartment card shows illustrative interiors for the type', async ({ page }
   const view = page.locator('#apt-card .interior-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('სამაგალითო');
+  await expect(view.locator('iframe.kuula-frame')).toHaveAttribute('src', /kuula\.co/);
+  await expect(view.locator('iframe.kuula-frame')).toHaveAttribute('loading', 'lazy');
   const imgs = view.locator('img');
   expect(await imgs.count()).toBeGreaterThan(0);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
@@ -980,15 +982,22 @@ test('about dialog shows official block facts and leaves out block IV', async ({
   await expect(facts).toContainText('495');
   await expect(facts).toContainText('135');
   await expect(facts).toContainText('2,95');
-  await expect(facts).toContainText('245');
+  await expect(facts).toContainText('სართულზე 15');
+  await expect(facts).toContainText('ფასი არ არის');
+  await expect(facts).not.toContainText('პარკინგ');
+  await expect(facts).not.toContainText('245');
   await expect(facts).toContainText('ოფისი და კომერციული ნაჩვენებია მხოლოდ წარწერად');
   await page.goto('/?lang=en&view=3d');
   await page.locator('#about-open').click();
   await expect(page.locator('#about .block-facts')).toContainText('495 apartments');
+  await expect(page.locator('#about .block-facts')).toContainText('no price');
+  await expect(page.locator('#about .block-facts')).not.toContainText('Parking');
   await expect(page.locator('#about .block-facts')).toContainText('December 2029');
   await page.goto('/?lang=ru&view=3d');
   await page.locator('#about-open').click();
   await expect(page.locator('#about .block-facts')).toContainText('495 квартир');
+  await expect(page.locator('#about .block-facts')).toContainText('без цены');
+  await expect(page.locator('#about .block-facts')).not.toContainText('Паркинг');
   await expect(page.locator('#about .block-facts')).toContainText('Декабрь 2029');
 });
 

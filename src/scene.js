@@ -279,7 +279,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   for (let i = 0; i < 26; i++) { const x = -110 + rand() * 230, z = -20 + rand() * 80; if (pointIn([x, z], podPoly)) patches.push(new THREE.CircleGeometry(3 + rand() * 5, 12).rotateX(-Math.PI / 2).translate(x, PODIUM_H + 0.05, z)); }
   if (patches.length) { const pm = new THREE.Mesh(mergeGeos(patches), new THREE.MeshStandardMaterial({ color: 0x82975e, roughness: 1 })); layers.project.add(pm); projectDress.push(pm); }
 
-  // One residential shaft. Parking, commercial and the floor-4 office stay inside the podium as labels.
+  // One residential shaft. The base under floor 5 is unlabeled. Commercial and office are text labels only.
   // Hisni towers stand out: window facade and a slab edge on each floor.
   // Availability is a green or red tint over that facade. Context buildings stay plain.
   const BAND_GREEN = 0x8b9b46;

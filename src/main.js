@@ -1032,7 +1032,7 @@ function interiorHtml(a) {
     return `<button type="button" class="floor-shot" data-interior="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1200" height="800" loading="lazy" decoding="async"><span>${esc(kind)}</span></button>`;
   }).join('');
   const kuula = interiorIndex.kuula?.[a.type?.kind];
-  const tour = kuula ? `<p class="note"><a href="${esc(kuula)}" target="_blank" rel="noopener">360°</a></p>` : '';
+  const tour = kuula ? `<iframe class="kuula-frame" title="360°" src="${esc(kuula)}" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen; xr-spatial-tracking" allowfullscreen></iframe>` : '';
   return `<section class="interior-view" aria-label="${esc(t('interiorTitle'))}"><h3>${esc(t('interiorTitle'))}</h3><p class="note">${esc(t('interiorNote'))}</p><div class="floor-view-row">${shots}</div>${tour}</section>`;
 }
 let planPdfIndex = null;

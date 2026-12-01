@@ -327,6 +327,7 @@ footer a { color: inherit; display: inline-flex; align-items: center; min-height
 .floor-view h3, .interior-view h3, .lobby-view h3 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
 .floor-view .note, .interior-view .note, .lobby-view .note { margin-top: 0; }
 .floor-view-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 6px; scroll-snap-type: x mandatory; }
+.kuula-frame { display: block; width: 100%; height: 280px; margin-top: 8px; border: 0; border-radius: 12px; background: #1c1322; }
 .plan-pdfs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .plan-pdf { flex: 1 1 140px; min-height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: #fff; color: var(--text); font-size: var(--font-sm); text-decoration: none; }
 .floor-shot { flex: 0 0 168px; scroll-snap-align: start; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; text-align: left; }

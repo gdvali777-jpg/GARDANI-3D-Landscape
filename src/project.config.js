@@ -26,12 +26,10 @@ export const PROJECT = {
     floor5ElevationM: 12.55,
     floor4ElevationM: 9.25,
     ceilingM: 2.95,
-    // Podium top is the floor-5 slab. Below it: parking, semi-ground commercial, office.
+    // Podium top is the floor-5 slab. Commercial and office sit in that base as labels only.
     podiumTopM: 12.55,
   },
   podium: {
-    parkingFloors: [-2, 1, 2, 3],
-    parkingSpaces: 245,
     commercialM2: 2758,
     commercial: 'semi-ground',
     officeFloor: 4,
