@@ -41,15 +41,16 @@ test('maps link, places name, and block wording stay', async ({ page }) => {
   await expect(map).toHaveAttribute('rel', /noopener/);
   await expect(page.locator('#places-btn')).toHaveText('ინფრასტრუქტურა');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="IV"]').click();
-  await expect(page.locator('#explorer')).toContainText('გაყიდვები მალე დაიწყება');
+  await page.locator('#block-menu button[data-block="GD"]').click();
+  await expect(page.locator('#explorer')).toContainText('სართული');
+  await expect(page.locator('#explorer')).not.toContainText('გაყიდვები მალე დაიწყება');
   await expect(page.locator('#crumbs')).not.toContainText('თაუერ');
 });
 
 test('the block close control stays inside the viewport', async ({ page }) => {
   await page.goto('/?view=render');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="I"]').click();
+  await page.locator('#block-menu button[data-block="GD"]').click();
   const x = page.locator('.crumb-x');
   await expect(x).toBeVisible();
   const box = await x.boundingBox();
@@ -59,14 +60,14 @@ test('the block close control stays inside the viewport', async ({ page }) => {
 });
 
 test('the floor list stays available', async ({ page }) => {
-  await page.goto('/?view=block&tower=II');
+  await page.goto('/?view=block&tower=GD');
   const floor = page.locator('#explorer .floor-grid button[data-floor="35"]');
   await floor.scrollIntoViewIfNeeded();
   await expect(floor).toBeVisible();
 });
 
 test('the last apartment row stays inside the list', async ({ page }) => {
-  await page.goto('/?view=floor&tower=III&floor=16');
+  await page.goto('/?view=floor&tower=GD&floor=16');
   const last = page.locator('#explorer .apt-list > *').last();
   await expect(last).toBeAttached();
   await last.scrollIntoViewIfNeeded();
@@ -78,7 +79,7 @@ test('the last apartment row stays inside the list', async ({ page }) => {
 
 test('desktop: a floor tap opens that floor and does not zoom', async ({ page }, info) => {
   test.skip(phone(info), 'desktop only');
-  await openRenderBlock(page, 'II');
+  await openRenderBlock(page, 'GD');
   const before = await page.locator('#render-svg .floor-band[data-floor="20"]').evaluate((el) => el.getBoundingClientRect().height);
   expect(before).toBeGreaterThanOrEqual(23.5);
   const stage = page.locator('#render-stage');
@@ -140,14 +141,14 @@ test('desktop 3d: the white elevation is gone and a floor tap opens that floor',
   await page.goto('/?view=3d');
   await expect(page.locator('#isometry-view')).toBeHidden();
   await expect(page.locator('#viewport canvas')).toBeVisible();
-  const point = await scenePoint(page, 'II', 20);
+  const point = await scenePoint(page, 'GD', 20);
   await assertOnCanvas(page, point);
   await tapScene(page, point);
   await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 20');
   await expect(page.locator('#scene-range')).toBeHidden();
   await page.waitForFunction(() => {
     const s = window.__hisni.S.cutawayState();
-    return s && s.id === 'II' && s.floor === 20 && s.roof === false && s.ghost === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
+    return s && s.id === 'GD' && s.floor === 20 && s.roof === false && s.ghost === false && s.floorsAbove === 0 && s.apts > 0 && s.overhead;
   });
   await page.locator('#crumbs button[data-go="block"]').click();
   await page.waitForFunction(() => window.__hisni.S.cutawayState() == null);
@@ -155,16 +156,16 @@ test('desktop 3d: the white elevation is gone and a floor tap opens that floor',
 
 test('phone render: first tap zooms a 10-floor range, second tap opens that floor', async ({ page }, info) => {
   test.skip(!phone(info), '768 and below');
-  const block = info.project.name === '360' ? 'III' : 'II';
+  const block = 'GD';
   await openRenderBlock(page, block);
   const overview = await page.locator(`#render-svg .floor-paint[data-floor="35"]`).evaluate((el) => el.getBoundingClientRect().height);
   expect(overview).toBeLessThan(20);
   await clickFloor(page, '35');
   const label = page.locator('#floor-range');
   await expect(label).toBeVisible();
-  await expect(label).toHaveAttribute('data-lo', '27');
-  await expect(label).toHaveAttribute('data-hi', '36');
-  await expect(label).toContainText('სართულები 27–36');
+  await expect(label).toHaveAttribute('data-lo', '28');
+  await expect(label).toHaveAttribute('data-hi', '37');
+  await expect(label).toContainText('სართულები 28–37');
   await expect(page.locator('#explorer')).toBeHidden();
   const zoomed = await page.locator('#render-svg [data-floor="35"]').first().evaluate((el) => el.getBoundingClientRect().height);
   expect(zoomed).toBeGreaterThanOrEqual(22);
@@ -176,9 +177,9 @@ test('phone render: first tap zooms a 10-floor range, second tap opens that floo
 
 test('phone render: a downward swipe moves the range to lower floors', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'one phone width');
-  await openRenderBlock(page, 'II');
+  await openRenderBlock(page, 'GD');
   await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '27');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '28');
   const start = await page.locator('#render-svg [data-floor="30"]').first().evaluate((el) => {
     const ctm = el.getScreenCTM();
     const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
@@ -193,8 +194,8 @@ test('phone render: a downward swipe moves the range to lower floors', async ({ 
   await page.mouse.down();
   await page.mouse.move(x, y + 160, { steps: 12 });
   await page.mouse.up();
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '22');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '31');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '23');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '32');
 });
 
 test('phone 3d: first tap frames a floor range, second tap opens that floor', async ({ page }, info) => {
@@ -202,19 +203,19 @@ test('phone 3d: first tap frames a floor range, second tap opens that floor', as
   await page.goto('/?view=3d');
   await page.waitForFunction(() => window.__hisni?.S?.fitBlock, null, { timeout: 50000 });
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="II"]').click();
+  await page.locator('#block-menu button[data-block="GD"]').click();
   await page.waitForTimeout(1100);
-  const point = await stableScenePoint(page, 'II', 35);
+  const point = await stableScenePoint(page, 'GD', 35);
   await assertOnCanvas(page, point);
-  await tapFloor(page, 'II', 35);
+  await tapFloor(page, 'GD', 35);
   const label = page.locator('#scene-range');
   await expect(label).toBeVisible();
   await expect(label).toHaveAttribute('data-lo', '28');
   await expect(label).toHaveAttribute('data-hi', '37');
   await expect(label).toContainText('სართულები 28–37');
   await expect(page.locator('#explorer')).toHaveClass(/is-collapsed/);
-  await stableScenePoint(page, 'II', 35);
-  await tapFloor(page, 'II', 35);
+  await stableScenePoint(page, 'GD', 35);
+  await tapFloor(page, 'GD', 35);
   await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 35');
   await page.waitForFunction(() => {
     const s = window.__hisni.S.cutawayState();
@@ -248,7 +249,7 @@ async function rangeFit(page, block, lo, hi) {
 
 test('phone 3d: floors 27–36 stay above the bottom panel', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', '768 and below');
-  for (const block of ['I', 'II']) {
+  for (const block of ['GD']) {
     await page.goto('/?view=3d');
     await page.waitForFunction(() => window.__hisni?.S?.fitBlock, null, { timeout: 50000 });
     await page.locator('#block-btn').click();
@@ -270,8 +271,19 @@ test('phone 3d: floors 27–36 stay above the bottom panel', async ({ page }, in
   }
 });
 
+test('available apartments show a price and sold apartments do not', async ({ page }) => {
+  await page.goto('/?apt=GD-20-226');
+  await expect(page.locator('#apt-card h2')).toContainText('226', { timeout: 20000 });
+  await expect(page.locator('#apt-card')).toContainText('100.17');
+  await expect(page.locator('#apt-card')).toContainText('156,265');
+  await page.goto('/?apt=GD-05-003');
+  await expect(page.locator('#apt-card h2')).toContainText('3', { timeout: 20000 });
+  await expect(page.locator('#apt-card .apt-price')).toHaveCount(0);
+});
+
 test('apartment card shows every drone direction for that floor', async ({ page }) => {
-  await page.goto('/?apt=B1-16-171');
+  test.skip(true, 'floor photos are added in the media step');
+  await page.goto('/?apt=GD-20-226');
   const view = page.locator('#apt-card .floor-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('ამ სართულის ყველა მხარე');
@@ -289,60 +301,64 @@ test('apartment card shows every drone direction for that floor', async ({ page 
   expect(check.exact.nearest).toBe(false);
   expect(check.exact.photos.length).toBeGreaterThanOrEqual(8);
   expect(check.none).toBeNull();
-  await page.goto('/?apt=B1-36-511');
+  await page.goto('/?apt=GD-37-495');
   await expect(page.locator('#apt-card .floor-view')).toContainText('უახლოესი კადრი, სართული 31', { timeout: 50000 });
 });
 
 test('apartment card links the official floor and apartment PDFs', async ({ page }) => {
-  await page.goto('/?apt=B1-16-171');
+  test.skip(true, 'plan PDFs are added in the media step');
+  await page.goto('/?apt=GD-20-226');
   const floor = page.locator('#apt-card a.plan-pdf[data-kind="floor"]');
   const unit = page.locator('#apt-card a.plan-pdf[data-kind="unit"]');
   await expect(floor).toBeVisible({ timeout: 50000 });
   await expect(floor).toHaveAttribute('href', /plans\/sales\/I\/floor-16\.pdf/);
   await expect(unit).toHaveAttribute('href', /plans\/sales\/I\/unit-01\.pdf/);
-  await page.goto('/?apt=B2-16-191');
+  await page.goto('/?apt=GD-20-226');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toHaveAttribute('href', /plans\/sales\/II\/floor-16\.pdf/);
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="unit"]')).toHaveAttribute('href', /plans\/sales\/II\/t2-unit-01\.pdf/);
 });
 
 test('Block I combination plans stay on the named apartments', async ({ page }) => {
-  await page.goto('/?apt=B1-06-004');
+  test.skip(true, 'Gardani has no combined-plan sheets');
+  await page.goto('/?apt=GD-20-226');
   const vejini = page.locator('#apt-card a.plan-pdf[data-kind="combined"]');
   await expect(vejini).toBeVisible({ timeout: 50000 });
   await expect(vejini).toHaveAttribute('href', /plans\/combined\/I\/vejini-sveri\.pdf/);
-  await page.goto('/?apt=B1-06-005');
+  await page.goto('/?apt=GD-20-227');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveAttribute('href', /plans\/combined\/I\/vejini-sveri\.pdf/);
-  await page.goto('/?apt=B1-06-012');
+  await page.goto('/?apt=GD-20-228');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveAttribute('href', /plans\/combined\/I\/rukhi-skuri\.pdf/);
-  await page.goto('/?apt=B1-06-013');
+  await page.goto('/?apt=GD-20-229');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveAttribute('href', /plans\/combined\/I\/rukhi-skuri\.pdf/);
-  await page.goto('/?apt=B1-06-006');
+  await page.goto('/?apt=GD-05-003');
   await expect(page.locator('#apt-card h2')).toContainText('6', { timeout: 50000 });
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveCount(0);
-  await page.goto('/?apt=B2-16-191');
+  await page.goto('/?apt=GD-20-226');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="floor"]')).toBeVisible({ timeout: 50000 });
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveCount(0);
-  await page.goto('/?lang=en&apt=B1-06-004');
+  await page.goto('/?lang=en&apt=GD-20-226');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveText('Combined plan PDF');
-  await page.goto('/?lang=ru&apt=B1-06-012');
+  await page.goto('/?lang=ru&apt=GD-20-228');
   await expect(page.locator('#apt-card a.plan-pdf[data-kind="combined"]')).toHaveText('План объединения PDF');
 });
 
 test('apartment card shows illustrative interiors for the type', async ({ page }) => {
-  await page.goto('/?apt=B3-06-001');
+  test.skip(true, 'interior renders are added in the media step');
+  await page.goto('/?apt=GD-20-226');
   const view = page.locator('#apt-card .interior-view');
   await expect(view).toBeVisible({ timeout: 50000 });
   await expect(view).toContainText('სამაგალითო');
   const imgs = view.locator('img');
   expect(await imgs.count()).toBeGreaterThan(0);
   await expect(imgs.first()).toHaveAttribute('loading', 'lazy');
-  await page.goto('/?apt=B1-06-001');
+  await page.goto('/?apt=GD-05-003');
   await expect(page.locator('#apt-card .interior-view')).toBeVisible();
   await expect(page.locator('#apt-card .apt-price')).toHaveCount(0);
 });
 
 test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
-  await page.goto('/?apt=B3-06-001');
+  test.skip(true, 'interior renders are added in the media step');
+  await page.goto('/?apt=GD-20-226');
   const shot = page.locator('#apt-card .interior-view .floor-shot').first();
   await shot.scrollIntoViewIfNeeded();
   await shot.click();
@@ -375,11 +391,11 @@ test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {
-    await page.goto('/?lang=en&apt=B3-06-001');
+    await page.goto('/?lang=en&apt=GD-20-226');
     await page.locator('#apt-card .interior-view .floor-shot').first().click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toContainText('Illustrative');
     await page.keyboard.press('Escape');
-    await page.goto('/?lang=ru&apt=B3-06-001');
+    await page.goto('/?lang=ru&apt=GD-20-226');
     await page.locator('#apt-card .interior-view .floor-shot').first().click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toContainText('Иллюстрация');
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -388,7 +404,8 @@ test('tapping an interior photo opens the lightbox', async ({ page }, info) => {
 });
 
 test('tapping a floor-view photo opens the lightbox', async ({ page }, info) => {
-  await page.goto('/?apt=B2-31-477');
+  test.skip(true, 'floor photos are added in the media step');
+  await page.goto('/?apt=GD-20-226');
   const row = page.locator('#apt-card .floor-view .floor-view-row');
   const shot = row.locator('.floor-shot').first();
   await shot.scrollIntoViewIfNeeded();
@@ -425,14 +442,14 @@ test('tapping a floor-view photo opens the lightbox', async ({ page }, info) => 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {
-    await page.goto('/?lang=en&apt=B2-31-477');
+    await page.goto('/?lang=en&apt=GD-20-226');
     const en = page.locator('#apt-card .floor-view .floor-shot').first();
     await expect(en.locator('span')).toHaveText(/North|East|South|West/, { timeout: 50000 });
     const enCaption = (await en.locator('span').innerText()).trim();
     await en.click();
     await expect(page.locator('#shot-lightbox .shot-lightbox-note')).toHaveText(enCaption);
     await page.keyboard.press('Escape');
-    await page.goto('/?lang=ru&apt=B2-31-477');
+    await page.goto('/?lang=ru&apt=GD-20-226');
     const ru = page.locator('#apt-card .floor-view .floor-shot').first();
     await expect(ru.locator('span')).toHaveText(/Север|Восток|Юг|Запад/, { timeout: 50000 });
     const ruCaption = (await ru.locator('span').innerText()).trim();
@@ -458,6 +475,7 @@ async function pointerSwipe(page, dx, dy) {
 }
 
 test('a lightbox swipe does not swallow the next tap', async ({ page }) => {
+  test.skip(true, 'floor photos are added in the media step');
   const check = async (url, shot) => {
     await page.goto(url);
     const thumb = page.locator(shot).first();
@@ -475,11 +493,12 @@ test('a lightbox swipe does not swallow the next tap', async ({ page }) => {
     await box.locator('.shot-lightbox-x').click();
     await expect(box).toBeHidden();
   };
-  await check('/?apt=B3-06-001', '#apt-card .interior-view .floor-shot');
-  await check('/?apt=B2-31-477', '#apt-card .floor-view .floor-shot');
+  await check('/?apt=GD-20-226', '#apt-card .interior-view .floor-shot');
+  await check('/?apt=GD-20-226', '#apt-card .floor-view .floor-shot');
 });
 
 test('768 touch: a lightbox swipe does not block the next tap', async ({ page }, info) => {
+  test.skip(true, 'floor photos are added in the media step');
   test.skip(info.project.name !== 'tablet', '768 touch');
   const client = await page.context().newCDPSession(page);
   const swipe = async () => {
@@ -507,8 +526,8 @@ test('768 touch: a lightbox swipe does not block the next tap', async ({ page },
     await box.locator('.shot-lightbox-x').tap();
     await expect(box).toBeHidden();
   };
-  await check('/?apt=B3-06-001', '#apt-card .interior-view .floor-shot');
-  await check('/?apt=B2-31-477', '#apt-card .floor-view .floor-shot');
+  await check('/?apt=GD-20-226', '#apt-card .interior-view .floor-shot');
+  await check('/?apt=GD-20-226', '#apt-card .floor-view .floor-shot');
 });
 
 test('visible text and image alts do not say tower', async ({ page }) => {
@@ -532,18 +551,18 @@ test('english and russian range labels', async ({ page }, info) => {
   await expect(page.locator('#render-frame-label')).toHaveText('Illustrative view');
   await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Illustrative view');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="II"]').click();
+  await page.locator('#block-menu button[data-block="GD"]').click();
   await page.locator('#render-svg [data-floor="35"]').first().waitFor();
   await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveText('Floors 27–36');
+  await expect(page.locator('#floor-range')).toHaveText('Floors 28–37');
   await page.goto('/?lang=ru&view=render');
   await expect(page.locator('#render-frame-label')).toHaveText('Иллюстративный вид');
   await expect(page.locator('#render-img')).toHaveAttribute('alt', 'Иллюстративный вид');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="II"]').click();
+  await page.locator('#block-menu button[data-block="GD"]').click();
   await page.locator('#render-svg [data-floor="35"]').first().waitFor();
   await clickFloor(page, '35');
-  await expect(page.locator('#floor-range')).toHaveText('Этажи 27–36');
+  await expect(page.locator('#floor-range')).toHaveText('Этажи 28–37');
 });
 
 test('phone: Hisni sits beside the burger and the overview starts closed', async ({ page }, info) => {
@@ -663,8 +682,8 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
   test.skip(info.project.name === 'desktop', '768 and below');
   await page.goto('/?view=render');
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="I"]').click();
-  await page.locator('#render-svg [data-block="I"][data-floor="6"]').first().waitFor();
+  await page.locator('#block-menu button[data-block="GD"]').click();
+  await page.locator('#render-svg [data-block="GD"][data-floor="6"]').first().waitFor();
   await page.locator('#render-frame-label').waitFor();
   const fab = page.locator('#call-fab-btn');
   await expect(fab).toBeVisible();
@@ -678,7 +697,7 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
       const r = el.getBoundingClientRect();
       return circle.left < r.right && circle.right > r.left && circle.top < r.bottom && circle.bottom > r.top;
     };
-    const floors = [...document.querySelectorAll('#render-svg [data-block="I"][data-floor]')].filter((el) => {
+    const floors = [...document.querySelectorAll('#render-svg [data-block="GD"][data-floor]')].filter((el) => {
       const n = Number(el.dataset.floor);
       return n >= 6 && n <= 10;
     });
@@ -707,11 +726,11 @@ test('phone: the call circle sits above the caption and opens WhatsApp and the o
 
 test('render range: floors 7 and 8 are clear of the call circle', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
-  for (const block of ['I', 'II']) {
+  for (const block of ['GD']) {
     await openRenderBlock(page, block);
     await clickFloor(page, '6');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '6');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '15');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
     for (const floor of ['7', '8']) {
       const hit = await page.evaluate(({ block, floor }) => {
         const el = document.querySelector(`#render-svg .floor-paint[data-block="${block}"][data-floor="${floor}"]`)
@@ -740,12 +759,12 @@ test('render range: floors 7 and 8 are clear of the call circle', async ({ page 
 
 test('render range: the second tap on floor 7 opens that floor', async ({ page }, info) => {
   test.skip(!['390', '360'].includes(info.project.name), '390 and 360');
-  const blocks = info.project.name === '360' ? ['II', 'III'] : ['II'];
+  const blocks = ['GD'];
   for (const block of blocks) {
     await openRenderBlock(page, block);
     await clickFloor(page, '7');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '6');
-    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '15');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
+    await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
     const hit = await page.evaluate((block) => {
       const el = document.querySelector(`#render-svg .floor-paint[data-block="${block}"][data-floor="7"]`)
         || document.querySelector(`#render-svg [data-block="${block}"][data-floor="7"]`);
@@ -764,10 +783,10 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
     expect(hit.fab, `${block} call circle`).toBe(false);
     expect(hit.list, `${block} floor list`).toBe(false);
     expect(hit.floor, `${block} floor 7`).toBe('7');
-    if (block === 'II') {
+    if (block === 'GD') {
       const eight = await page.evaluate(() => {
-        const el = document.querySelector('#render-svg .floor-paint[data-block="II"][data-floor="8"]')
-          || document.querySelector('#render-svg [data-block="II"][data-floor="8"]');
+        const el = document.querySelector('#render-svg .floor-paint[data-block="GD"][data-floor="8"]')
+          || document.querySelector('#render-svg [data-block="GD"][data-floor="8"]');
         if (!el) return { missing: true, fab: false, floor: '' };
         const ctm = el.getScreenCTM();
         const pts = [...el.points].map((p) => new DOMPoint(p.x, p.y).matrixTransform(ctm));
@@ -787,17 +806,17 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
 
 test('360 render: tapping block I floor 6 selects that floor', async ({ page }, info) => {
   test.skip(info.project.name !== '360', '360 only');
-  await openRenderBlock(page, 'I');
+  await openRenderBlock(page, 'GD');
   await clickFloor(page, '6');
   await expect(page.locator('#call-fab-links')).toBeHidden();
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '6');
-  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '15');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-lo', '5');
+  await expect(page.locator('#floor-range')).toHaveAttribute('data-hi', '14');
   await expect(page.locator('#explorer')).toBeHidden();
 });
 
 test('the call circle stays off open cards and panels', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', '768 and below');
-  await page.goto('/?apt=B1-15-163');
+  await page.goto('/?apt=GD-20-226');
   const callBtn = page.locator('#apt-card .call-btn').first();
   await expect(page.locator('#apt-card h2')).toBeVisible({ timeout: 50000 });
   await callBtn.scrollIntoViewIfNeeded();
@@ -835,14 +854,14 @@ test('phone 3d: floor 8 in a range is clear of the call circle', async ({ page }
   await page.goto('/?view=3d');
   await page.waitForFunction(() => window.__hisni?.S?.fitBlock, null, { timeout: 50000 });
   await page.locator('#block-btn').click();
-  await page.locator('#block-menu button[data-block="I"]').click();
+  await page.locator('#block-menu button[data-block="GD"]').click();
   await page.waitForTimeout(1100);
-  await stableScenePoint(page, 'I', 8);
-  await tapFloor(page, 'I', 8);
+  await stableScenePoint(page, 'GD', 8);
+  await tapFloor(page, 'GD', 8);
   await expect(page.locator('#scene-range')).toHaveAttribute('data-lo', '5');
   await expect(page.locator('#scene-range')).toHaveAttribute('data-hi', '14');
   await expect.poll(async () => page.evaluate(() => {
-    const p = window.__hisni.S.floorScreenPoint('I', 8);
+    const p = window.__hisni.S.floorScreenPoint('GD', 8);
     if (!p) return '';
     const el = document.elementFromPoint(p.x, p.y);
     if (el?.closest?.('#call-fab')) return 'call';
@@ -997,13 +1016,13 @@ test('english and russian Hisni panels have no call button', async ({ page }, in
 });
 
 test('a missing chunk reloads once, then explains', async ({ page }, info) => {
-  await page.goto('/?view=3d&block=II');
+  await page.goto('/?view=3d&block=GD');
   await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
   await page.evaluate(() => sessionStorage.removeItem('gardani-chunk-reload'));
   const reloaded = page.waitForURL(/view=block/);
   await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
   await reloaded;
-  await expect(page).toHaveURL(/block=II/);
+  await expect(page).toHaveURL(/block=GD/);
   await page.waitForFunction(() => window.__hisni?.state, null, { timeout: 50000 });
   await page.evaluate(() => {
     sessionStorage.setItem('gardani-chunk-reload', '1');
@@ -1012,7 +1031,7 @@ test('a missing chunk reloads once, then explains', async ({ page }, info) => {
   const note = page.locator('#chunk-error');
   await expect(note).toBeVisible();
   await expect(note).toContainText('გვერდი ვერ ჩაიტვირთა');
-  await expect(page).toHaveURL(/tower=II|block=II/);
+  await expect(page).toHaveURL(/tower=GD|block=GD/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {

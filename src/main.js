@@ -448,7 +448,7 @@ function applyDeepLink(params) {
   const floor = validFloor(params.get('floor'));
   if (v === 'floor' && tower && floor) Object.assign(state, { view: 'floor', tower, floor, apt: null });
   else if (v === 'floor' && tower) Object.assign(state, { view: 'block', tower, floor: null, apt: null });
-  else if (v === 'block') Object.assign(state, { view: 'block', tower: tower || 'III', floor: null, apt: null });
+  else if (v === 'block') Object.assign(state, { view: 'block', tower: tower || PROJECT.block.id, floor: null, apt: null });
   else if (v === 'towers') Object.assign(state, { view: 'towers', tower: null, floor: null, apt: null });
   else Object.assign(state, { view: 'intro', tower: null, floor: null, apt: null });
   const block = validBlock(params.get('block'));
@@ -845,7 +845,7 @@ function renderExplorer() {
     el.innerHTML = roofPanel();
   } else if (state.view === 'block') {
     const b = state.doc.blocks.find((x) => x.id === state.tower);
-    if (!b.has_data) { el.innerHTML = `<p class="eyebrow">${towerName(b.id)}</p><h2>${towerName(b.id)} · ${b.floors} ${t('floorsN')}</h2><p>${t('noData')}</p><button class="primary small" data-tower="III">${towerName('III')} →</button>`; return; }
+    if (!b.has_data) { el.innerHTML = `<p class="eyebrow">${towerName(b.id)}</p><h2>${towerName(b.id)} · ${b.floors} ${t('floorsN')}</h2><p>${t('noData')}</p>`; return; }
     const [f0, f1] = state.doc.meta.residential_floors; const floors = []; for (let f = f1; f >= f0; f--) floors.push(f);
     const blockApts = state.doc.apartments.filter((a) => a.block === b.id);
     const sts = [...state.filters.statuses];
@@ -1044,12 +1044,12 @@ function renderCard() {
   const el = $('#apt-card'); const a = state.apt && aptById(state.apt);
   if (!a) { if (!$('#apt-card').hidden) showOnly(basePanel()); return; }
   showOnly('apt');
-  const ty = a.type; const tab = !ty.plan_2d ? '3d' : !ty.plan_3d ? '2d' : state.planTab; const img = tab === '3d' ? ty.plan_3d : ty.plan_2d; const src = /^https?:/.test(img) ? img : BASE + img;
+  const ty = a.type; const tab = !ty.plan_2d ? (ty.plan_3d ? '3d' : 'none') : !ty.plan_3d ? '2d' : state.planTab; const img = tab === '3d' ? ty.plan_3d : tab === '2d' ? ty.plan_2d : ''; const src = img && /^https?:/.test(img) ? img : (img ? BASE + img : '');
   // The official tour publishes three site-wide drone views and no apartment, floor, or block map. Open view 1.
   el.innerHTML = `<div class="sheet-head"><div><p class="eyebrow">${towerName(a.block)} · ${t('floor')} ${a.floor}</p><h2>${t('apartment')} № ${a.number}</h2><p class="apt-head-meta">${showsPrice(a) ? `<b class="apt-price">${priceOf(a)}</b>` : ''}<span class="status-pill"><i class="dot ${a.status}"></i>${statusLabel(a.status)}</span></p></div><div class="head-actions"><button class="x" data-copy type="button" aria-label="${t('copyLink')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-2v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2V7Zm2 2v2H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-3V9Zm2-2a1 1 0 0 0-1 1v7h3a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2Z"/></svg></button><button class="x" data-close aria-label="${t('close')}">×</button></div></div>
     <div class="apt-body">
     <div class="tabs" role="group">${ty.plan_2d ? `<button data-tab="2d" aria-pressed="${tab === '2d'}">${t('plan2d')}</button>` : ''}${ty.plan_3d ? `<button data-tab="3d" aria-pressed="${tab === '3d'}">${t('plan3d')}</button>` : ''}<button type="button" data-tour-view="1">${t('tourView')}</button></div>
-    <div class="plan"><img src="${src}" alt="${kindLabel(ty.kind)}, ${a.area} ${m2()}" loading="lazy" referrerpolicy="no-referrer" /></div>
+    ${src ? `<div class="plan"><img src="${src}" alt="${kindLabel(ty.kind)}, ${a.area} ${m2()}" loading="lazy" referrerpolicy="no-referrer" /></div>` : ''}
     ${floorViewHtml(a)}
     ${interiorHtml(a)}
     ${planPdfHtml(a)}
@@ -2327,7 +2327,7 @@ async function startIsometry() {
 }
 function startFallback() {
     app.classList.add('fallback'); app.classList.remove('scene-loading'); $('#loading').classList.add('done');
-    state.view = 'block'; state.tower = 'III'; showOnly('explorer'); renderCrumbs(); renderExplorer();
+    state.view = 'block'; state.tower = PROJECT.block.id; showOnly('explorer'); renderCrumbs(); renderExplorer();
     $('#explorer-body').insertAdjacentHTML('afterbegin', `<p class="placeholder">${t('webglOff')}</p><img class="fallback-plan" src="${BASE}plans/block3-typical-floor.webp" alt="${t('typeL')}" width="600" height="760"/>`);
 }
 async function start3D(params, ctxP) {

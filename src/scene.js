@@ -402,9 +402,13 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
     const ai = A * 0.41, bi = B * 0.38;     // corridor outer edge (schematic)
     const core = new THREE.Mesh(extrudeY(ellipsePts(ai * 0.78, bi * 0.64, 48), y0, FLOOR_H * 0.82), new THREE.MeshStandardMaterial({ color: 0xbdb7ab, roughness: 0.9 })); core.castShadow = true; floorGroup.add(core);
     for (const a of apts) {
-      const { from, to } = a.slotR; const gap = 0.0016; const th0 = -2 * Math.PI * (from + gap), th1 = -2 * Math.PI * (to - gap); const n = Math.max(4, Math.ceil((to - from) * 120));
-      const pts = []; for (let i = 0; i <= n; i++) { const t = th0 + (th1 - th0) * i / n; pts.push([A * Math.cos(t), -B * Math.sin(t)]); }
-      for (let i = n; i >= 0; i--) { const t = th0 + (th1 - th0) * i / n; pts.push([ai * Math.cos(t), -bi * Math.sin(t)]); }
+      let pts;
+      if (a.outline?.length >= 3) pts = a.outline.map(([x, z]) => [x, z]);
+      else {
+        const { from, to } = a.slotR; const gap = 0.0016; const th0 = -2 * Math.PI * (from + gap), th1 = -2 * Math.PI * (to - gap); const n = Math.max(4, Math.ceil((to - from) * 120));
+        pts = []; for (let i = 0; i <= n; i++) { const t = th0 + (th1 - th0) * i / n; pts.push([A * Math.cos(t), -B * Math.sin(t)]); }
+        for (let i = n; i >= 0; i--) { const t = th0 + (th1 - th0) * i / n; pts.push([ai * Math.cos(t), -bi * Math.sin(t)]); }
+      }
       const geo = extrudeY(pts, y0 + 0.05, FLOOR_H * 0.62, { curveSegments: 1 });
       const base = colorFor(a);
       const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: statusMap(a.status, base), roughness: 0.7, transparent: true, opacity: 0.93 });
@@ -518,12 +522,12 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   function towerRects(w, h) {
     const out = [];
     towers.forEach((tw) => {
-      const { T } = tw; const R = T.shape === 'ellipse' ? T.a : Math.max(T.w, T.d) / 2 + 4;
+      const { T } = tw; const R = towerRadius(T) + 4;
       const top = tw.clip.constant < 1e4 ? Math.min(tw.clip.constant + 4, TOP_Y) : TOP_Y + 3;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = false;
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2; const ca = Math.cos(a), sa = Math.sin(a);
-        const lx = (T.shape === 'ellipse' ? T.a : T.w / 2) * ca, lz = (T.shape === 'ellipse' ? T.b : T.d / 2) * sa;
+        const lx = R * ca, lz = R * sa;
         const r = THREE.MathUtils.degToRad(T.rot); const wx = T.x + lx * Math.cos(r) + lz * Math.sin(r), wz = T.z - lx * Math.sin(r) + lz * Math.cos(r);
         for (const y of [PODIUM_H, top]) {
           corner.set(wx, y, wz).project(camera); if (corner.z >= 1) continue; ok = true;
@@ -1602,7 +1606,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
     }
     rememberView();
     const { T } = tw;
-    const rad = (T.shape === 'ellipse' ? Math.max(T.a, T.b) : Math.max(T.w, T.d) / 2) + 8;
+    const rad = towerRadius(T) + 8;
     const band = clearBand();
     const aspect = band.w / Math.max(1, band.h);
     const canvas = renderer.domElement.getBoundingClientRect();
@@ -1748,7 +1752,7 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
     shadowGroup = new THREE.Group();
     for (const [, tw] of towers) {
       const T = tw.T;
-      const rad = (T.a || T.w / 2) + 16;
+      const rad = towerRadius(T) + 16;
       const disc = new THREE.Mesh(new THREE.CircleGeometry(rad, 40), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: 0x000000, toneMapped: false }));
       disc.rotation.x = -Math.PI / 2;
       disc.position.set(T.x, 0.35, T.z);

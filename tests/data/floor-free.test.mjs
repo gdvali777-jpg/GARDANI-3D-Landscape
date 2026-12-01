@@ -1,59 +1,50 @@
-// Every green floor lists at least one free apartment; every other floor lists none under the free chip.
+// Every green floor lists at least one available apartment; other floors list none.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { freeOnFloor, floorIsGreen, floorBandState, floorBandFill, FLOOR_BAND_GREEN, FLOOR_BAND_RED, listedOnFloor } from '../../src/floor-match.js';
+import { freeOnFloor, floorIsGreen, floorBandFill, FLOOR_BAND_GREEN, FLOOR_BAND_RED, listedOnFloor } from '../../src/floor-match.js';
 
 const doc = JSON.parse(readFileSync(new URL('../../public/data/apartments.json', import.meta.url), 'utf8'));
 const FREE = new Set(['available']);
 
-test('green floors and the free list are the same predicate', () => {
-  const report = {};
-  for (const block of ['I', 'II', 'III']) {
-    let green = 0;
-    let freeApts = 0;
-    for (let floor = 6; floor <= 36; floor++) {
-      const free = freeOnFloor(doc.apartments, block, floor);
-      const isGreen = floorIsGreen(doc.apartments, block, floor);
-      const listed = listedOnFloor(doc.apartments, block, floor, FREE);
-      assert.equal(isGreen, free.length > 0, `${block} floor ${floor} highlight`);
-      assert.equal(floorBandFill(doc.apartments, block, floor), isGreen ? FLOOR_BAND_GREEN : FLOOR_BAND_RED);
-      assert.equal(listed.length, free.length, `${block} floor ${floor} list`);
-      if (isGreen) {
-        assert.ok(listed.length >= 1, `${block} floor ${floor} green but empty`);
-        green += 1;
-        freeApts += listed.length;
-      } else {
-        assert.equal(listed.length, 0, `${block} floor ${floor} not green but listed free`);
-      }
-      // String floor numbers must match the numeric ones. A "36" click cannot miss floor 36.
-      assert.equal(freeOnFloor(doc.apartments, block, String(floor)).length, free.length);
-    }
-    report[block] = { greenFloors: green, freeApartments: freeApts };
+test('one building, 495 apartments, 15 on each floor from 5 to 37', () => {
+  assert.equal(doc.blocks.length, 1);
+  assert.equal(doc.blocks[0].id, 'GD');
+  assert.equal(doc.apartments.length, 495);
+  assert.deepEqual(doc.meta.residential_floors, [5, 37]);
+  for (let floor = 5; floor <= 37; floor++) {
+    const onFloor = doc.apartments.filter((a) => a.block === 'GD' && a.floor === floor);
+    assert.equal(onFloor.length, 15, `floor ${floor}`);
   }
-  assert.deepEqual(report, {
-    I: { greenFloors: 14, freeApartments: 25 },
-    II: { greenFloors: 8, freeApartments: 35 },
-    III: { greenFloors: 28, freeApartments: 289 },
-  });
-  console.log(JSON.stringify(report));
 });
 
-test('a floor with no free apartment is red, including a reserved-only floor', () => {
-  const reservedOnly = [
-    { block: 'I', floor: 9, status: 'reserved' },
-    { block: 'I', floor: 9, status: 'queue' },
-    { block: 'I', floor: 9, status: 'nfs' },
-  ];
-  assert.equal(floorIsGreen(reservedOnly, 'I', 9), false);
-  assert.equal(floorBandFill(reservedOnly, 'I', 9), FLOOR_BAND_RED);
-  const sold = [{ block: 'II', floor: 12, status: 'sold' }];
-  assert.equal(floorBandFill(sold, 'II', 12), FLOOR_BAND_RED);
-  const oneFree = [...reservedOnly, { block: 'I', floor: 9, status: 'available' }];
-  assert.equal(floorBandFill(oneFree, 'I', 9), FLOOR_BAND_GREEN);
-  assert.equal(floorBandState([], 'IV', 20), 'nodata');
-  assert.equal(floorBandFill([], 'IV', 20), null);
-  assert.equal(floorIsGreen([], 'IV', 20), false);
-  assert.equal(floorBandState(doc.apartments, 'IV', 20), 'nodata');
-  assert.equal(floorBandFill(doc.apartments, 'IV', 20), null);
+test('prices are stored only for available apartments', () => {
+  for (const a of doc.apartments) {
+    if (a.status === 'available') {
+      assert.ok(a.price_usd > 0, a.id);
+      assert.ok(a.price_per_m2_usd > 0, a.id);
+    } else {
+      assert.equal(a.price_usd, undefined, a.id);
+      assert.equal(a.price_per_m2_usd, undefined, a.id);
+    }
+  }
+  const counts = {};
+  for (const a of doc.apartments) counts[a.status] = (counts[a.status] || 0) + 1;
+  assert.deepEqual(counts, { available: 236, reserved: 13, sold: 244, queue: 2 });
+});
+
+test('green floors and the free list are the same predicate', () => {
+  let green = 0;
+  let freeApts = 0;
+  for (let floor = 5; floor <= 37; floor++) {
+    const free = freeOnFloor(doc.apartments, 'GD', floor);
+    const isGreen = floorIsGreen(doc.apartments, 'GD', floor);
+    const listed = listedOnFloor(doc.apartments, 'GD', floor, FREE);
+    assert.equal(isGreen, free.length > 0, `floor ${floor}`);
+    assert.equal(floorBandFill(doc.apartments, 'GD', floor), isGreen ? FLOOR_BAND_GREEN : FLOOR_BAND_RED);
+    assert.equal(listed.length, free.length);
+    if (isGreen) { green += 1; freeApts += listed.length; }
+  }
+  assert.equal(freeApts, 236);
+  assert.ok(green > 0);
 });

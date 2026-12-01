@@ -50,7 +50,7 @@ export async function loadApartments(base = import.meta.env.BASE_URL) {
   const res = await fetch(`${base}data/apartments.json`, { cache: "no-cache" });
   const doc = await res.json();
   const types = new Map(doc.types.map((t) => [t.key, t]));
-  doc.apartments.forEach((a) => { a.type = types.get(a.type_key); a.area = a.area_m2 ?? a.type.area_m2; a.facing = 'orientation' in a ? a.orientation : a.type.orientation; a.slotR = a.slot ?? a.type.slot; });
+  doc.apartments.forEach((a) => { a.type = types.get(a.type_key); a.area = a.area_m2 ?? a.type.area_m2; a.facing = 'orientation' in a ? a.orientation : a.type.orientation; a.slotR = a.slot ?? a.type.slot; if (!a.outline && a.type?.outline) a.outline = a.type.outline; });
   const override = new URLSearchParams(location.search).get('inventory');
   if (INVENTORY.mode === 'api' || override) {
     try { await applyLive(doc, override || INVENTORY.url); } catch (e) { console.warn('[hisni] live inventory unavailable, using sample data', e); }

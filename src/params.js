@@ -1,5 +1,6 @@
 // URL parameters that reach the DOM. Only these values are accepted; anything else is dropped.
-export const BLOCK_IDS = ['I', 'II', 'III', 'IV'];
+import { PROJECT } from './project.config.js';
+export const BLOCK_IDS = [PROJECT.block.id];
 const VIEWS = new Set(['intro', 'towers', 'block', 'floor', 'neighborhood', '3d', 'render']);
 
 export function validBlock(value) {
@@ -11,7 +12,7 @@ export function validFloor(value) {
   if (value == null || String(value).trim() === '') return null;
   if (!/^\d{1,2}$/.test(String(value).trim())) return null;
   const n = Number(value);
-  return n >= 6 && n <= 36 ? n : null;
+  return n >= PROJECT.geometry.residentialFrom && n <= PROJECT.geometry.residentialTo ? n : null;
 }
 
 export function validLight(value) {
@@ -30,5 +31,5 @@ export function validView(value) {
 
 export function validAptId(value) {
   const id = String(value || '').trim();
-  return /^B[1-4]-\d{2}-\d{3}$/.test(id) ? id : null;
+  return /^GD-\d{2}-\d{3}$/.test(id) ? id : null;
 }
