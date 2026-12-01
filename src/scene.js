@@ -247,6 +247,21 @@ export async function createScene(container, ctx, { weak = false, onPick, onHove
   const order = ['footway', 'path', 'steps', 'track', 'service', 'construction', 'residential', 'tertiary_link', 'tertiary', 'secondary_link', 'secondary', 'primary_link', 'primary', 'trunk_link', 'trunk'];
   order.forEach((k, i) => (ctx.roads[k] || []).forEach((l) => ribbon(pairs(l), roadW[k] || 4, 0.08 + i * 0.012, ['footway', 'path', 'steps', 'track'].includes(k) ? footCol : roadCol, flat)));
   (ctx.rail || []).forEach((l) => ribbon(pairs(l), 3, 0.3, new THREE.Color(0x8d8578), flat));
+  // Master-plan walk to Akhmeteli Theatre metro: short dashes, not a road.
+  const walk = { pos: [], col: [] };
+  const walkCol = new THREE.Color(0x1a1120);
+  for (const line of ctx.walk || []) {
+    const pts = pairs(line);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, z0] = pts[i], [x1, z1] = pts[i + 1];
+      const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1;
+      for (let s = 0; s < L; s += 5.2) {
+        const a = s / L, b = Math.min(s + 2.1, L) / L;
+        ribbon([[x0 + dx * a, z0 + dz * a], [x0 + dx * b, z0 + dz * b]], 1.1, 0.22, walkCol, walk);
+      }
+    }
+  }
+  if (walk.pos.length) flat.pos.push(...walk.pos), flat.col.push(...walk.col);
   const flatGeo = new THREE.BufferGeometry(); flatGeo.setAttribute('position', new THREE.Float32BufferAttribute(flat.pos, 3)); flatGeo.setAttribute('color', new THREE.Float32BufferAttribute(flat.col, 3)); flatGeo.computeVertexNormals();
   const roadMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: 0x000000 });
   const roads = new THREE.Mesh(flatGeo, roadMat); roads.receiveShadow = true; layers.context.add(roads);
