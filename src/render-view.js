@@ -237,9 +237,9 @@ export async function createRenderView(opts) {
     stage.classList.toggle('is-anim', animLayout);
     const phone = narrowScreen();
     const base = frameBase(frame, box);
-    const fit = base * viewZoom * (zoom?.scale || 1);
-    const w = frame.w * fit;
-    const h = frame.h * fit;
+    let fit = base * viewZoom * (zoom?.scale || 1);
+    let w = frame.w * fit;
+    let h = frame.h * fit;
     const aim = zoom ? [zoom.x / frame.w, zoom.y / frame.h] : (phone ? towerFocus(frame) : (frame.focal || [0.5, 0.42]));
     const [fx, fy] = aim;
     const anchorY = phone ? 0.5 : (zoom ? 0.46 : 0.42);
@@ -262,8 +262,19 @@ export async function createRenderView(opts) {
     // that floor clears the header. A range zoom positions itself separately.
     if (phone && edges && !zoom && viewZoom <= 1.001) {
       const safeTop = obstructionTop() + 8;
-      const facadeTop = top + edges.y36 * fit;
-      if (facadeTop < safeTop) top += safeTop - facadeTop;
+      const safeBot = obstructionBottom() - 8;
+      const room = Math.max(80, safeBot - safeTop);
+      const facadePx = Math.max(1, edges.y6bot - edges.y36);
+      if (facadePx * fit > room) {
+        fit = room / facadePx;
+        w = frame.w * fit;
+        h = frame.h * fit;
+        const focus = towerFocus(frame);
+        left = box.width * 0.5 - focus[0] * w;
+        if (w >= box.width) left = Math.min(0, Math.max(box.width - w, left));
+        else left = (box.width - w) / 2;
+      }
+      top = safeTop - edges.y36 * fit;
     }
     // Only a manual zoom may shift the picture. Selecting a block stays on the overview.
     if (edges && (viewZoom > 1.001 || zoom)) {
@@ -331,6 +342,10 @@ export async function createRenderView(opts) {
     let y = box.height;
     const r = chromeBox(root.querySelector('.render-spin'), box);
     if (r && hitsTowerX(r, tower)) y = Math.min(y, r.top - box.top);
+    const fab = chromeBox(document.querySelector('#call-fab'), box);
+    if (fab && hitsTowerX(fab, tower)) y = Math.min(y, fab.top - box.top);
+    const list = chromeBox(document.querySelector('#render-floors'), box);
+    if (list && hitsTowerX(list, tower)) y = Math.min(y, list.top - box.top);
     return y;
   }
   // Vertical pan only when some of the tower is outside the clear area,

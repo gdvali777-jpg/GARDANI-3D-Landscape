@@ -2,23 +2,23 @@
   "version": 2,
   "floorMin": 5,
   "floorMax": 37,
-  "note": "One official exterior still (ExtCam_03). The polygon is a hand trace of the visible residential shaft in source pixels: the roof is cropped by the frame, and the copper podium is excluded. Floor bands are sliced from that polygon. See docs/RENDER-FRAMES.md.",
+  "note": "Hero still is ExtCam_04_R3, the full-tower daylight view. The polygon is the residential shaft in source pixels, from under the crown to the podium roof. The copper podium and the trees are outside it. See docs/RENDER-FRAMES.md.",
   "frames": [
     {
-      "id": "ext-02",
-      "floorK": 0.12,
+      "id": "hero",
+      "floorK": 0.08,
       "roofLift": 0.02,
-      "src": "renders/ext-02.webp",
-      "small": "renders/ext-02-960.webp",
-      "thumb": "renders/ext-02-thumb.webp",
+      "src": "renders/hero.webp",
+      "small": "renders/hero-1280.webp",
+      "thumb": "renders/hero-thumb.webp",
       "w": 1920,
       "h": 1920,
       "stop": true,
       "placeholder": false,
-      "focal": [0.73, 0.28],
+      "focal": [0.53, 0.46],
       "label": { "ka": "საილუსტრაციო ხედი", "en": "Illustrative view", "ru": "Иллюстративный вид" },
       "blocks": {
-        "GD": [[1130, 0], [1655, 0], [1655, 1040], [1560, 964], [1420, 850], [1280, 738], [1130, 618]]
+        "GD": [[811, 240], [1224, 240], [1224, 1574], [811, 1574]]
       }
     }
   ]

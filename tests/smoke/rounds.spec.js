@@ -30,7 +30,7 @@ test('commit marker is present', async ({ page }) => {
 test('invalid quality is dropped from the address', async ({ page }) => {
   await page.goto('/?view=render&quality=%3Cimg%20src=x%20onerror=alert(1)%3E');
   await expect(page).not.toHaveURL(/quality=|onerror/i);
-  await expect(page.locator('#render-img')).toHaveAttribute('src', /ext-02/);
+  await expect(page.locator('#render-img')).toHaveAttribute('src', /hero/);
 });
 
 test('maps link, places name, and block wording stay', async ({ page }) => {

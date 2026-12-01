@@ -1676,7 +1676,7 @@ function lobbyHtml() {
 }
 function openAbout() {
   const d = $('#about'); const L = STRINGS[getLang()];
-  const renders = ['ext-02', 'ext-01'];
+  const renders = ['hero', 'ext-02'];
   d.innerHTML = `<div class="dlg"><div class="dlg-head"><div><p class="eyebrow">${t('brandGroup')}</p><h2>${t('aboutTitle')}</h2></div><button class="x" data-close aria-label="${t('close')}">×</button></div>
     ${lobbyHtml()}
     ${exteriorHtml()}
@@ -2341,7 +2341,7 @@ async function start3D(params, ctxP) {
   $('#loading').classList.add('mini');
   // The aerial render fills the screen while the model builds. The 3D home view opens on the same angle.
   const poster = $('#poster-3d');
-  if (poster) { poster.style.backgroundImage = `url("${BASE}renders/ext-02.webp")`; app.classList.add('scene-loading'); }
+  if (poster) { poster.style.backgroundImage = `url("${BASE}renders/hero.webp")`; app.classList.add('scene-loading'); }
   const [{ createScene }, ctx] = await Promise.all([import('./scene.js'), ctxP]);
   let tip = null;
   const S = await createScene($('#viewport'), ctx, {
