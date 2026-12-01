@@ -672,12 +672,16 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
 
   .crumbs { top: var(--top-stage); left: var(--edge); right: auto; width: auto; max-width: calc(100vw - var(--edge) - 108px); }
   #scene-legend { left: var(--edge); right: auto; top: calc(var(--top-stage) + var(--control-h) + 14px); }
+  /* The crumb row and the map buttons share the band under the header.
+     The status key sits at the lower left, above the caption, so it stays
+     readable and off the tower and the right-hand buttons. */
   #app.is-render .floor-legend,
   #app.is-render:has(#crumbs:not([hidden])) .floor-legend {
-    left: var(--edge);
+    left: max(var(--edge), env(safe-area-inset-left));
     right: auto;
-    top: calc(var(--top-stage) + 8px);
-    max-width: calc(100vw - 120px);
+    top: auto;
+    bottom: calc(var(--bottom-safe) + 62px);
+    max-width: min(210px, 48vw);
   }
   .explorer, .place-card, .sheet { left: var(--edge); right: var(--sheet-right); width: auto; top: auto; bottom: var(--bottom-stage); }
   .explorer { max-height: min(60dvh, calc(100dvh - var(--top-stage) - var(--control-h) - var(--space-3) - var(--bottom-stage))); }
