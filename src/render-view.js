@@ -611,7 +611,7 @@ export async function createRenderView(opts) {
     if (frames[index] !== frame) return;
     setImage(full);
     readySrc = full;
-    img.alt = frame.label?.[opts.lang()] || 'Hisni';
+    img.alt = frame.label?.[opts.lang()] || 'Gardani';
   }
 
   function selectBlock(id, { toggle = true, notify = false, soon = true } = {}) {

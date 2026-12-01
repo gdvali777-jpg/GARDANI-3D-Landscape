@@ -201,7 +201,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--navy); outline-
 .panel-heading:hover, .panel-heading[aria-expanded="true"] { background: rgba(28, 19, 34, .07); }
 .layers-ico { width: 18px; height: 14px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; display: inline-block; flex: none; }
 .layers-ico::after { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 2px solid currentColor; }
-#hisni-panel { display: none; }
+#project-panel { display: none; }
 .call-fab { position: absolute; z-index: var(--z-chrome); left: var(--edge); bottom: calc(var(--bottom-safe) + 64px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 #app.is-range .call-fab,
 #app.is-render-range .call-fab,
@@ -841,9 +841,9 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
 
 /* Closing the project card hides it at every width. ჰისნი in the bottom bar brings it back. */
 html.overview-shut #intro { display: none; }
-html.overview-shut #hisni-panel { display: inline-flex; padding: 0 14px; font-weight: 700; }
+html.overview-shut #project-panel { display: inline-flex; padding: 0 14px; font-weight: 700; }
 /* Phone only: the overview starts shut, and ჰისნი sits beside the burger. */
 @media (max-width: 768px) {
-  #hisni-panel { display: inline-flex; padding: 0 14px; font-weight: 700; }
+  #project-panel { display: inline-flex; padding: 0 14px; font-weight: 700; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

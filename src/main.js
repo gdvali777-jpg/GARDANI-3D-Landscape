@@ -172,7 +172,7 @@ function applyI18n() {
   if (hintP) hintP.textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'hintMouse' : 'hint');
   document.querySelectorAll('[data-call]').forEach(wireCall);
   $('#layers-toggle')?.setAttribute('aria-label', t('layers'));
-  paintHisniButton();
+  paintProjectButton();
   $('#call-fab-btn')?.setAttribute('aria-label', t('call'));
   document.querySelector('.header-nav')?.setAttribute('aria-label', t('navLabel'));
   refreshIntroToggle();
@@ -359,11 +359,11 @@ function showOnly(panel) {
   $('#place-card').hidden = panel !== 'place';
   if (panel !== 'explorer') $('#explorer').classList.remove('is-collapsed');
   app.classList.toggle('side-sheet', panel === 'apt' || panel === 'filters');
-  paintHisniButton();
+  paintProjectButton();
   state.scene?.request();
 }
-function paintHisniButton() {
-  const btn = $('#hisni-panel');
+function paintProjectButton() {
+  const btn = $('#project-panel');
   if (!btn) return;
   const open = state.view === 'intro' && !$('#intro').hidden && !document.documentElement.classList.contains('overview-shut');
   btn.setAttribute('aria-expanded', String(open));
@@ -371,7 +371,7 @@ function paintHisniButton() {
 function setOverviewOpen(open) {
   document.documentElement.classList.toggle('overview-shut', !open);
   try { sessionStorage.setItem(PROJECT.storage.overview, open ? 'open' : 'shut'); } catch { /* private mode */ }
-  paintHisniButton();
+  paintProjectButton();
   state.scene?.request();
 }
 let fromPop = false, seeded = false, pushed = 0, histDepth = 0, seedDepth = 0, histBlock = '';
@@ -1016,7 +1016,7 @@ function floorViewHtml(a) {
   const shots = pack.photos.map((p, i) => {
     const { label, alt } = floorShotText(p, pack.floor);
     const src = BASE + p.file;
-    return `<button type="button" class="floor-shot" data-floor-shot="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1100" height="619" loading="lazy" decoding="async"><span>${esc(label)}</span></button>`;
+    return `<button type="button" class="floor-shot" data-floor-shot="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1100" height="619" loading="lazy" decoding="async" draggable="false"><span>${esc(label)}</span></button>`;
   }).join('');
   return `<section class="floor-view" aria-label="${esc(t('droneTitle'))}"><h3>${esc(t('droneTitle'))}</h3><p class="note">${esc(t('droneAll'))}</p>${nearest}<div class="floor-view-row">${shots}</div></section>`;
 }
@@ -1029,7 +1029,7 @@ function interiorHtml(a) {
   const shots = files.map((file, i) => {
     const src = BASE + file;
     const alt = `${t('interiorTitle')}, ${kind}, ${i + 1}`;
-    return `<button type="button" class="floor-shot" data-interior="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1200" height="800" loading="lazy" decoding="async"><span>${esc(kind)}</span></button>`;
+    return `<button type="button" class="floor-shot" data-interior="${i}"><img src="${esc(src)}" alt="${esc(alt)}" width="1200" height="800" loading="lazy" decoding="async" draggable="false"><span>${esc(kind)}</span></button>`;
   }).join('');
   const kuula = interiorIndex.kuula?.[a.type?.kind];
   const tour = kuula ? `<iframe class="kuula-frame" title="360°" src="${esc(kuula)}" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen; xr-spatial-tracking" allowfullscreen></iframe>` : '';
@@ -1143,7 +1143,7 @@ function ensureInteriorViewer() {
   box.id = 'shot-lightbox';
   box.hidden = true;
   box.setAttribute('role', 'dialog');
-  box.innerHTML = `<div class="shot-lightbox-bar"><p class="shot-lightbox-note"></p><button type="button" class="shot-lightbox-x" aria-label="${esc(t('close'))}">×</button></div><div class="shot-lightbox-stage"><button type="button" class="shot-lightbox-prev" aria-label="${esc(t('interiorPrev'))}">‹</button><img alt=""><button type="button" class="shot-lightbox-next" aria-label="${esc(t('interiorNext'))}">›</button></div>`;
+  box.innerHTML = `<div class="shot-lightbox-bar"><p class="shot-lightbox-note"></p><button type="button" class="shot-lightbox-x" aria-label="${esc(t('close'))}">×</button></div><div class="shot-lightbox-stage"><button type="button" class="shot-lightbox-prev" aria-label="${esc(t('interiorPrev'))}">‹</button><img alt="" draggable="false"><button type="button" class="shot-lightbox-next" aria-label="${esc(t('interiorNext'))}">›</button></div>`;
   document.body.appendChild(box);
   for (const [sel, act] of [
     ['.shot-lightbox-x', () => closeInteriorViewer()],
@@ -1191,6 +1191,8 @@ function ensureInteriorViewer() {
   }, true);
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
+    // A desktop drag would otherwise start on the image and swallow the swipe.
+    e.preventDefault();
     swipe = { x: e.clientX, y: e.clientY };
   });
   stage.addEventListener('pointerup', (e) => {
@@ -1866,18 +1868,18 @@ $('#call-fab-btn')?.addEventListener('click', () => setCallFab(!$('#call-fab')?.
 document.addEventListener('click', (e) => { if (!e.target.closest('#call-fab')) setCallFab(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setCallFab(false); });
 $('#intro-close')?.addEventListener('click', () => setOverviewOpen(false));
-$('#hisni-panel')?.addEventListener('click', () => {
+$('#project-panel')?.addEventListener('click', () => {
   const open = state.view === 'intro' && !document.documentElement.classList.contains('overview-shut');
   if (open) { setOverviewOpen(false); return; }
   setOverviewOpen(true);
   if (state.view !== 'intro') setView('intro', { tower: null, floor: null });
 });
 matchMedia('(max-width: 768px)').addEventListener('change', (e) => {
-  if (!e.matches) { paintHisniButton(); return; }
+  if (!e.matches) { paintProjectButton(); return; }
   let saved = null;
   try { saved = sessionStorage.getItem(PROJECT.storage.overview); } catch { /* private mode */ }
   if (saved !== 'open') document.documentElement.classList.add('overview-shut');
-  paintHisniButton();
+  paintProjectButton();
   state.scene?.request();
 });
 document.querySelectorAll('[data-layer]').forEach((i) => i.addEventListener('change', () => {
@@ -2299,8 +2301,8 @@ async function boot() {
     showOnly('filters'); renderFilters();
     history.replaceState({ hisni: histDepth }, '', urlForState());
   }
-  window.__hisni = window.__hisni || { state };
-  window.__hisni.droneFor = (block, floor) => photosFor(droneIndex, block, floor);
+  window.__gardani = window.__hisni = window.__gardani || { state };
+  window.__gardani.droneFor = (block, floor) => photosFor(droneIndex, block, floor);
   track('page_view', { view: renderMode ? 'render' : state.view, lang: getLang() });
   lastViewKey = viewKey();
   try {
@@ -2384,7 +2386,7 @@ async function start3D(params, ctxP) {
       else { tip.textContent = towerName(hit.id); if (state.view === 'towers' || state.view === 'intro') S.highlightTower(hit.id); }
     },
   });
-  state.scene = S; window.__hisni = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
+  state.scene = S; window.__gardani = window.__hisni = { S, state, droneFor: (block, floor) => photosFor(droneIndex, block, floor) };
   paintIsoPois();
   makeLabels(S);
   const needle = $('#needle');
