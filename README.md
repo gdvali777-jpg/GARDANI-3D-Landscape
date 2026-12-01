@@ -1,16 +1,15 @@
-# Gardani by Biograpi — interactive 3D landscape
+# Gardani by Biograpi Living
 
-Static Vite + Three.js site for Gardani by Biograpi (Biograpi Living). This tree started as a copy of the Hisni site at `a0463d4`, with the project path set for GitHub Pages. There is no custom domain and no `CNAME`.
+Interactive 3D site for Gardani, one residential building in Gldani, Tbilisi, at Alexi Gobronidze St 6.
 
-Published site: [https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/](https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/)
+- Block `GD`
+- Floors 5–37 are residential
+- 495 apartments, 15 on each of those floors
+- Languages: Georgian, English, and Russian
 
-## What is in it
+The test site is [https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/](https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/). There is no `CNAME`. `gardani.biograpi.ge` stays on the separate 360 tour until GD approves moving this site there.
 
-- Isani neighbourhood from an OpenStreetMap snapshot (`public/data/context.json`, ~80 KB gzip): 2,048 buildings, roads, green areas, rail, plus generated trees.
-- The 4 towers are simplified massing. No 3D model was available (only .pla/.rvt), so the massing comes from the info card (36 floors, 127.3 m) and the master plan (positions, orientation and 61×31 m ellipses for Blocks II–IV; Block I as a 35×46 m rounded rectangle). Façade is terracotta fins with light fibre-cement slab edges. The podium is 4 floors and holds the terrace and the yard pitch/padel courts.
-- Explorer: towers > floor (6–36) > apartment. It has a filter (type, status, area, floor, price), a text list of apartments, an apartment card (2D/3D plan, area, type, facing, status, price) and a stubbed lead form.
-- Day, golden hour and night lighting. KA (default) and EN.
-- Deep links: `?view=towers|block|floor&tower=III&floor=20`, `?apt=B3-20-05`, `?lang=en`, `?light=night`, `?quality=low|high`, `?webgl=0` (2D fallback).
+Sales phone: 0322 500 505 (`tel:+995322500505`). WhatsApp: [https://api.whatsapp.com/send?phone=995577353581](https://api.whatsapp.com/send?phone=995577353581).
 
 ## Run locally
 
@@ -21,88 +20,41 @@ npm run dev
 
 Vite uses `base: '/GARDANI-3D-Landscape/'`. Open the project path the dev server prints: [http://localhost:5173/GARDANI-3D-Landscape/](http://localhost:5173/GARDANI-3D-Landscape/).
 
-To check the production build:
-
 ```bash
 npm run build
 npm run preview
 ```
 
-Preview serves `dist/` at [http://localhost:4173/](http://localhost:4173/).
-
 ## Deploy
 
-Pushes to `main`, and manual runs from the Actions tab, run `npm ci` and `npm run build`, then upload `dist/` to GitHub Pages (`.github/workflows/pages.yml`, `actions/upload-pages-artifact` and `actions/deploy-pages`).
+Pushes to `main`, and manual runs from the Actions tab, build the site and upload `dist/` to GitHub Pages (`.github/workflows/pages.yml`).
 
-One-time setup on the repository:
-
-1. **Settings → Pages → Build and deployment → Source:** choose **GitHub Actions**.
-2. Do not point Pages at a branch folder (`/docs` or `gh-pages`). The workflow is the source.
-
-After a successful run the site is at [https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/](https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/). There is no `CNAME` and no custom domain. Do not attach `gardani.biograpi.ge` until GD approves that switch.
+On the repository, **Settings → Pages → Source** is **GitHub Actions**. Do not point Pages at a branch folder.
 
 ## Data
 
-`public/data/apartments.json` (schema_version 2) is a static snapshot, not a live feed. It is built by three scripts, run in this order:
+`public/data/apartments.json` is the Gardani catalog snapshot: project Gardani by Biograpi Living, block `GD`, 495 apartments. Prices are stored only for available apartments.
 
-1. `scripts/prep_apartments.py`: the 19 Block III apartment types and 2D/3D plan images from `Floor and Apartment Plans 2D/*.pdf`.
-2. `scripts/prep_site.py`: **Blocks I and II** geometry (527 + 589 apartments) from the earlier biograpi.ge page snapshot. Plan images for these blocks stay on `backend.biograpi.ge`.
-3. `scripts/prep_bitrix.py`: the earlier **Block III** pass. It is not re-run for a refresh, because a later catalog re-coded every Block III `layout_type_code`.
-Inventory refresh is disabled. `scripts/refresh-inventory.mjs`, `npm run refresh:inventory`, and `.github/workflows/refresh-inventory.yml` are manual-only no-ops. They do not call a catalog. Apartment data updates arrive later as [DATA] pull requests. There is no backup file to copy over `public/data/apartments.json`.
+There is no live catalog connection. `scripts/refresh-inventory.mjs`, `npm run refresh:inventory`, and `.github/workflows/refresh-inventory.yml` are manual-only no-ops. The workflow schedule is off. Apartment data updates arrive later as [DATA] pull requests. Do not copy an old backup over `public/data/apartments.json`.
 
-- **Block IV has not been uploaded yet.**
-- The **position of an apartment on the floor plan is schematic** and needs confirming by the architects.
+Do not run `scripts/prep_apartments.py`, `prep_bitrix.py`, `prep_context.py`, or `prep_site.py`. They are not the Gardani data path.
 
-`src/data/adapter.js` is the read-only live data hook:
+## UI
 
-- Set `INVENTORY.mode = 'api'` and point `INVENTORY.url` at a server route that returns `[{id,status,price_usd}]`.
-- Map the Bitrix24 fields in `mapBitrixItem()`. The field names there are placeholders.
-- Never call Bitrix from the browser, and never ship a webhook to the client.
+Explorer: building, then floor, then apartment. The apartment card shows the plan, area, type, facing, status, and a price only when the apartment is available. The project panel has the lobby renders, the exterior film, and the block facts.
 
-The CTA form calls `submitLead()`, which is a stub that sends nothing.
+Deep links include `?view=block&tower=GD`, `?view=floor&tower=GD&floor=16`, `?apt=GD-20-226`, `?lang=ka|en|ru`, `?view=3d`, and `?light=night`.
 
-Call buttons use `CONTACT` in `src/data/adapter.js`: a `tel:` link on phones and tablets, a WhatsApp chat (`CONTACT.whatsapp`) on desktop.
-
-## UI tests
-
-Playwright + axe-core, five viewports (desktop 1440×900, laptop 1280×720, tablet 820×1180, phone 390×844, phone landscape 844×390):
+## Tests
 
 ```bash
-npm test            # UI (Playwright + axe)
-npm run test:data   # data refresh script
+npm test                 # Playwright UI tests
+npm run test:data        # catalog checks and the disabled refresh script
+npx playwright test --config=playwright.smoke.config.js
 ```
 
-- `tests/ui/design-system.spec.js` — tokens, one control height, one primary action per context.
-- `tests/ui/layout.spec.js` — no overlapping chrome, no horizontal scroll, header grouping, bottom bars (KA and EN).
-- `tests/ui/a11y.spec.js` — axe (contrast, names, target size), keyboard reach and focus rings.
-- `tests/ui/functional.spec.js` — regression guard for the explorer, filters, language, menus, render↔3D, light.
-
-Layout lives in `src/style.css` as zones driven by tokens (`--top-stage`, `--bottom-stage`, `--edge`, `--rail-*`). Place new floating UI from those tokens, not from pixel offsets.
+Smoke viewports are desktop 1440×900, 768×1024, 390×844, and 360×800.
 
 ## Fonts
 
-Corporate fonts **Effra** (English) and **PingL** (Georgian) are subset to WOFF2 in `public/fonts/`. **These require a web-embedding license check before any public production use.** Until that license is confirmed, treat this GitHub Pages site as an internal preview, not a public production launch.
-
-## Embedding in biograpi.ge (Nuxt)
-
-Option A, an iframe. It is the simplest and is isolated from the site's JS and CSS:
-
-```vue
-<template>
-  <div class="hisni-3d" ref="box">
-    <iframe v-if="visible" src="https://hisni.biograpi.ge/?lang=ka" title="Hisni 3D" loading="lazy"
-            allow="fullscreen" style="width:100%;height:min(88vh,820px);border:0;border-radius:16px"></iframe>
-    <button v-else @click="visible = true">3D ხედის ჩართვა</button>
-  </div>
-</template>
-<script setup>
-const visible = ref(false); const box = ref(null);
-onMounted(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { visible.value = true; io.disconnect(); } }, { rootMargin: '200px' }); io.observe(box.value); });
-</script>
-```
-
-How this loads: the iframe is only created when the block scrolls near the viewport, so it costs nothing on page load. Pass `?lang=en` on the EN site.
-
-Option B: mount it as a client-only component later (`<ClientOnly>`). This needs `main.js` refactored into a `mount(el, options)` function.
-
-Live inventory: add `server/api/hisni/inventory.get.ts` in Nuxt. It reads Bitrix with a server-side secret, caches for 30–60 s and returns the JSON above. Then load the iframe with `?inventory=/api/hisni/inventory`.
+Effra and Ping Gel are self-hosted in `public/fonts/` and used for the interface.
