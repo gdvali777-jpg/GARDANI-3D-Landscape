@@ -11,12 +11,12 @@
 /* ---------- 1. Fonts ----------
    Effra (Dalton Maag) for English and Russian. Ping Gel for Georgian.
    Regular, Bold, and XBold/Heavy. system-ui is the free fallback. */
-@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Ping Gel'; src: url('/GARDANI-3D-Landscape/fonts/ping-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Effra'; src: url('/GARDANI-3D-Landscape/fonts/effra-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Ping Gel'; src: url('/fonts/ping-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Ping Gel'; src: url('/fonts/ping-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Ping Gel'; src: url('/fonts/ping-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/fonts/effra-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/fonts/effra-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Effra'; src: url('/fonts/effra-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
 
 /* ---------- 2. Tokens ---------- */
 :root {

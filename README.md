@@ -7,7 +7,7 @@ Interactive 3D site for Gardani, one residential building in Gldani, Tbilisi, at
 - 495 apartments, 15 on each of those floors
 - Languages: Georgian, English, and Russian
 
-The test site is [https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/](https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/). There is no `CNAME`. `gardani.biograpi.ge` stays on the separate 360 tour until GD approves moving this site there.
+The site is [https://gardani.biograpi.ge/](https://gardani.biograpi.ge/). `public/CNAME` is that domain.
 
 Sales phone: 0322 500 505 (`tel:+995322500505`). WhatsApp: [https://api.whatsapp.com/send?phone=995577353581](https://api.whatsapp.com/send?phone=995577353581).
 
@@ -18,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-Vite uses `base: '/GARDANI-3D-Landscape/'`. Open the project path the dev server prints: [http://localhost:5173/GARDANI-3D-Landscape/](http://localhost:5173/GARDANI-3D-Landscape/).
+Vite uses `base: '/'`. Open [http://localhost:5173/](http://localhost:5173/).
 
 ```bash
 npm run build

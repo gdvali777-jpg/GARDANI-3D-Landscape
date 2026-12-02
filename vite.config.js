@@ -27,9 +27,9 @@ const inlineCss = () => ({
   },
 });
 
-// Project site on GitHub Pages. No custom domain and no CNAME.
+// Custom domain gardani.biograpi.ge, served from the site root.
 // Vite prefixes public URLs and `import.meta.env.BASE_URL` with this.
-const PAGES_BASE = '/GARDANI-3D-Landscape/';
+const PAGES_BASE = '/';
 
 export default defineConfig({
   base: PAGES_BASE,
