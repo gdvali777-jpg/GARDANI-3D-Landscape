@@ -152,7 +152,10 @@
           var viewToggle = document.getElementById('view-toggle');
           var viewLabel = viewToggle && viewToggle.querySelector('.view-label');
           if (viewToggle) viewToggle.classList.remove('to-3d');
-          if (viewLabel) viewLabel.textContent = document.documentElement.lang === 'en' ? 'Render' : 'რენდერი';
+          if (viewLabel) {
+            var htmlLang = document.documentElement.lang;
+            viewLabel.textContent = htmlLang === 'en' ? 'Render' : htmlLang === 'ru' ? 'Рендер' : 'რენდერი';
+          }
         }
       </script>
       <button id="filter-open" class="chip" data-i18n="filters"></button>
