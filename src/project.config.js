@@ -10,7 +10,7 @@ export const PROJECT = {
     overview: 'gardani-overview',
     chunk: 'gardani-chunk-reload',
   },
-  siteUrl: 'https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/',
+  siteUrl: 'https://gardani.biograpi.ge/',
   name: { ka: 'გარდანი', en: 'Gardani', ru: 'Гардани' },
   brandLine: { ka: 'ბიოგრაფი ლივინგ', en: 'Biograpi Living', ru: 'Биографи Ливинг' },
   // One residential building. The id is the site block code.

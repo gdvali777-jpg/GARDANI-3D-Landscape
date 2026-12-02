@@ -1,7 +1,8 @@
 // Gardani panoramas from GARDANI-360 (gardani1, gardani2). Read from that site.
 // The tiles are not copied into this repository. Pannellum itself stays local.
 const BASE = import.meta.env.BASE_URL;
-const TOUR_ORIGIN = 'https://gardani.biograpi.ge/';
+// The custom domain now serves this site. The panorama tiles stay on the 360 Pages project.
+const TOUR_ORIGIN = 'https://gdvali777-jpg.github.io/GARDANI-360/';
 export const TOUR_VIEWS = [1, 2];
 export const tourThumb = (n) => `${TOUR_ORIGIN}gardani${n}/fallback/f.jpg`;
 

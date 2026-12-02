@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 // Decoders are copied from the installed three package so the page can
 // read Google's Draco / KTX2 tiles without a third-party CDN.
 export default defineConfig({
-  base: '/GARDANI-3D-Landscape/google3d/',
+  base: '/google3d/',
   publicDir: false,
   plugins: [
     {

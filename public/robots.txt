@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gdvali777-jpg.github.io/GARDANI-3D-Landscape/sitemap.xml
+Sitemap: https://gardani.biograpi.ge/sitemap.xml

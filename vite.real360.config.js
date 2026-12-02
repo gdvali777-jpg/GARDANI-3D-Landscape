@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Extra page only. Writes dist/real360/index.html and does not empty dist/.
-// Same project base as the main site so panoramas load from /GARDANI-3D-Landscape/panos/.
+// Same root base as the main site so panoramas load from /panos/.
 export default defineConfig({
-  base: '/GARDANI-3D-Landscape/',
+  base: '/',
   build: {
     outDir: 'dist',
     emptyOutDir: false,
