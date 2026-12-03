@@ -114,9 +114,21 @@ function rrectPts(w, d, r, n = 12) {
   for (const [cx, cz, a0] of corners) for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI / 2; p.push([cx + r * Math.cos(a), cz - r * Math.sin(a)]); }
   return p;
 }
-function offsetPts(pts, d) { // offset a convex-ish closed outline outward by d
-  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-  return pts.map(([x, z]) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1; return [x + dx / l * d, z + dz / l * d]; });
+function offsetPts(pts, d) { // offset a closed outline outward by d (mitred corners, works for notched outlines)
+  const p = pts.filter((q, i) => { const r = pts[(i + pts.length - 1) % pts.length]; return Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-6; });
+  const n = p.length;
+  if (n < 3) return pts;
+  let area = 0;
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  const s = area > 0 ? 1 : -1; // outward normal side
+  const nrm = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [s * dz / l, -s * dx / l]; };
+  return p.map((q, i) => {
+    const n1 = nrm(p[(i + n - 1) % n], q), n2 = nrm(q, p[(i + 1) % n]);
+    const mx = n1[0] + n2[0], mz = n1[1] + n2[1];
+    const k = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+    if (k < 0.2) return [q[0] + n2[0] * d, q[1] + n2[1] * d];
+    return [q[0] + mx / k * d, q[1] + mz / k * d];
+  });
 }
 function shapeFrom(pts) { return new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))); }
 function flatShapeGeo(pts, y) { const g = new THREE.ShapeGeometry(shapeFrom(pts)); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; }
