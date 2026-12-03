@@ -151,6 +151,14 @@ button { cursor: pointer; }
 .view-switch:not(.to-3d) .ico-render { display: block; }
 #view-toggle[hidden] { display: none !important; }
 .places-wrap, .render-blocks { position: relative; flex: none; }
+/* Desktop: "Infrastructure" sits just left of the 3D/Render switch. The markup stays in the nav;
+   the nav boxes are flattened so the button can take the free space before the actions. */
+@media (min-width: 820px) and (min-height: 521px) {
+  .header-nav, .block-picker { display: contents; }
+  .places-wrap { margin-left: auto; }
+  .header-right { margin-left: 0; }
+  .places-wrap .places-panel { left: auto; right: 0; }
+}
 
 /* 5.2 Stage panels: intro (left), explorer (left), sheets (right). */
 .intro { position: absolute; z-index: var(--z-scene-ui); left: var(--edge); top: var(--top-stage); width: var(--panel-w); max-height: calc(100dvh - var(--top-stage) - var(--bottom-stage)); overflow: auto; padding: var(--space-1) var(--space-5) var(--space-5); transition: opacity .3s, transform .3s; }
@@ -932,3 +940,35 @@ html.overview-shut #project-panel { display: inline-flex; padding: 0 14px; font-
   #project-panel { display: inline-flex; padding: 0 14px; font-weight: 700; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 8.x Phones, 3D view: "Infrastructure" sits in the bottom bar after the menu and project buttons,
+   the map/share pair moves up under the language row, and the infrastructure icons follow it.
+   When every category is on, the icons wrap into more columns instead of running under the tool rail. */
+@media (max-width: 819px) and (min-height: 521px) {
+  #app:not(.is-render) .header { z-index: calc(var(--z-chrome) + 1); }
+  #app:not(.is-render) .header-right { position: relative; }
+  #app:not(.is-render) .places-wrap {
+    position: fixed;
+    right: calc(var(--sheet-right) + var(--space-1));
+    bottom: calc(var(--bottom-safe) + var(--foot-h) + var(--space-2) + (var(--bar-h) - var(--control-h)) / 2);
+  }
+  #app:not(.is-render) .places-panel {
+    top: auto;
+    bottom: calc(var(--bottom-safe) + var(--foot-h) + var(--space-2) + var(--bar-h) + var(--space-2));
+    max-height: calc(100dvh - var(--top-safe) - var(--control-h) - var(--space-2) - var(--bottom-safe) - var(--foot-h) - var(--bar-h) - 3 * var(--space-2));
+    overflow: auto;
+  }
+  #iso-pois {
+    top: calc(var(--top-safe) + var(--control-h) + 8px + 40px + 10px);
+    right: var(--rail-right);
+    max-height: calc(100dvh - var(--top-safe) - var(--control-h) - 58px - var(--bottom-safe) - 312px);
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    flex-direction: column;
+    column-gap: 6px;
+  }
+}
+@media (max-width: 359px) and (min-height: 521px) {
+  #app:not(.is-render) #places-btn { padding: 0 8px; font-size: 11px; display: block; line-height: var(--control-h); max-width: calc(100vw - var(--sheet-right) - 150px); overflow: hidden; text-overflow: ellipsis; }
+  #app:not(.is-render) #project-panel { padding: 0 8px; }
+}
