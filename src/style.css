@@ -93,7 +93,7 @@ button { cursor: pointer; }
 #iso-svg .iso-roof:hover { fill: rgba(255,255,255,.55); }
 #iso-svg .iso-badge { pointer-events: none; }
 .iso-tip { position: absolute; z-index: 5; pointer-events: none; background: #1a1120; color: #f0ebd4; border-radius: 50px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
-#iso-pois { position: absolute; z-index: 4; top: calc(var(--top-stage) + 52px); right: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+#iso-pois { position: absolute; z-index: 4; top: calc(var(--top-stage) + 68px); right: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 #iso-pois[hidden] { display: none !important; }
 #iso-pois button { pointer-events: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(26, 17, 32, .18); }
 #iso-pois button.is-on { box-shadow: 0 0 0 2px #e27050, 0 2px 8px rgba(26, 17, 32, .18); }
@@ -448,7 +448,6 @@ a.floor-shot, button.floor-shot { display: block; color: inherit; text-decoratio
 .label.tower.data button { background: var(--primary); color: var(--navy); }
 .label.project button { background: var(--secondary); color: var(--navy); font-weight: 700; padding: 0 var(--space-3); }
 .hide-labels .label:not(.tower):not(.tour-pin) { display: none; }
-#app:not(.is-render) .label.poi { display: none; }
 #app.is-range .label.tower { visibility: hidden; pointer-events: none; }
 .label.tour-pin button { background: #fff; color: var(--text); font-weight: 650; width: 100%; box-sizing: border-box; overflow: hidden; }
 .label.tour-pin .tour-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); flex: none; }

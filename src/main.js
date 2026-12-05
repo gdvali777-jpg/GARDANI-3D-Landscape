@@ -1900,7 +1900,7 @@ function paintIsoPois() {
   const root = $('#isometry-view');
   if (!box || !root) return;
   const hideAll = app.classList.contains('hide-labels') || app.classList.contains('is-render') || renderMode;
-  const rows = POIS.filter((p) => enabledCats.has(p.cat));
+  const rows = POIS.filter(poiShown);
   box.hidden = hideAll || !rows.length;
   if (box.hidden) { closePoiPop(); return; }
   const L = getLang();
@@ -1982,7 +1982,11 @@ document.querySelectorAll('[data-layer]').forEach((i) => i.addEventListener('cha
   if (i.dataset.layer === 'labels') {
     app.classList.toggle('hide-labels', !i.checked);
     if (!i.checked) enabledCats.clear();
-    else placeCats().forEach((c) => { if (['metro', 'school', 'bus'].includes(c)) enabledCats.add(c); });
+    else {
+      pinDefault = true;
+      enabledCats.clear();
+      DEFAULT_POIS.forEach((p) => enabledCats.add(p.cat));
+    }
     paintPlaces();
     syncPoi();
   } else state.scene?.setLayer(i.dataset.layer, i.checked);
@@ -2062,7 +2066,23 @@ function showHint() {
 function hasWebGL() { return !!(window.WebGL2RenderingContext || window.WebGLRenderingContext); }
 
 const PLACE_ORDER = ['metro', 'school', 'kinder', 'health', 'bus', 'shop', 'bank'];
-const enabledCats = new Set(['metro', 'school', 'bus']);
+// Three places on the model at load: the nearest POI of each of the three nearest categories.
+function nearestByCategory(pois) {
+  const best = new Map();
+  for (const p of pois) {
+    const cur = best.get(p.cat);
+    if (!cur || p.m < cur.m || (p.m === cur.m && p.id < cur.id)) best.set(p.cat, p);
+  }
+  return [...best.values()].sort((a, b) => a.m - b.m || PLACE_ORDER.indexOf(a.cat) - PLACE_ORDER.indexOf(b.cat) || a.id.localeCompare(b.id));
+}
+const DEFAULT_POIS = nearestByCategory(POIS).slice(0, 3);
+const enabledCats = new Set(DEFAULT_POIS.map((p) => p.cat));
+let pinDefault = true;
+function poiShown(p) {
+  if (!enabledCats.has(p.cat)) return false;
+  if (!pinDefault) return true;
+  return DEFAULT_POIS.some((d) => d.id === p.id);
+}
 let placesOpen = false;
 let placesListOpen = false;
 // Render view has no map to pin places on, so the chosen categories show as cards over the still.
@@ -2089,7 +2109,7 @@ function paintPlaces() {
   $('#places-panel')?.setAttribute('aria-label', t('places'));
   const buttons = [`<button type="button" data-cat="all" aria-pressed="${allOn}">${t('placesAll')}</button>`];
   const catIds = placeCats();
-  const lead = ['metro', 'school', 'bus'].filter((c) => catIds.includes(c));
+  const lead = DEFAULT_POIS.map((p) => p.cat).filter((c) => catIds.includes(c));
   for (const c of [...lead, ...catIds.filter((c) => !lead.includes(c))]) {
     buttons.push(`<button type="button" data-cat="${c}" aria-pressed="${enabledCats.has(c)}">${t('poiCat')[c]}</button>`);
   }
@@ -2101,14 +2121,14 @@ function paintPlaces() {
   }
   list.hidden = !placesListOpen;
   const L = getLang();
-  const rows = POIS.filter((p) => enabledCats.has(p.cat));
+  const rows = POIS.filter(poiShown);
   list.innerHTML = rows.map((p) => `<li><button type="button" data-poi="${p.id}"><i class="poi-ico">${POI_ICON[p.cat] || ''}</i><span>${esc(p[L])}</span><small>${p.min} ${esc(t('walk'))}</small></button></li>`).join('');
   paintPlaceCards();
 }
 function paintPlaceCards() {
   const box = $('#render-places');
   if (!box) return;
-  const rows = POIS.filter((p) => enabledCats.has(p.cat));
+  const rows = POIS.filter(poiShown);
   const show = renderMode && placeCardsOn && rows.length > 0;
   box.hidden = !show;
   if (!show) { box.innerHTML = ''; return; }
@@ -2126,7 +2146,7 @@ function syncPoi() {
   const hideAll = app.classList.contains('hide-labels');
   labelEls.forEach(({ el, poi }) => {
     if (!poi) return;
-    const on = enabledCats.has(poi.cat) && !hideAll;
+    const on = poiShown(poi) && !hideAll;
     el.hidden = !on;
     el.classList.toggle('poi-on', on);
   });
@@ -2232,6 +2252,7 @@ $('#places-cats')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-cat]');
   if (!b) return;
   const cat = b.dataset.cat;
+  pinDefault = false;
   if (cat === 'all') {
     const cats = placeCats();
     const allOn = cats.every((c) => enabledCats.has(c));
