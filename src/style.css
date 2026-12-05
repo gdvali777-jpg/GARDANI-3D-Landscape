@@ -979,3 +979,14 @@ html.overview-shut #project-panel { display: inline-flex; padding: 0 14px; font-
   #app:not(.is-render) #places-btn { padding: 0 8px; font-size: 11px; display: block; line-height: var(--control-h); max-width: calc(100vw - var(--sheet-right) - 150px); overflow: hidden; text-overflow: ellipsis; }
   #app:not(.is-render) #project-panel { padding: 0 8px; }
 }
+
+/* Consistency fixes 2026-12-05 */
+/* The gesture hint stays off while an apartment card is open, so it never covers the lead button. */
+#app:has(#apt-card:not([hidden])) #hint { display: none !important; }
+@media (max-width: 819px) and (min-height: 521px) {
+  /* With the apartment card open the map buttons are hidden, so the crumbs may use the full width. */
+  #app:has(#apt-card:not([hidden])) .crumbs { max-width: calc(100vw - 2 * var(--edge)); }
+}
+@media (max-width: 400px) and (min-height: 521px) {
+  .crumbs button:not(.crumb-x) { padding: 0 11px; }
+}
