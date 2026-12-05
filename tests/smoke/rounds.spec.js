@@ -42,8 +42,9 @@ test('maps link, places name, and block wording stay', async ({ page }) => {
   await page.locator('#places-btn').click();
   await page.locator('#places-list-toggle').click();
   const places = page.locator('#places-list');
-  await expect(places).toContainText('ახმეტელის თეატრი');
+  await expect(places).toContainText('ფრესკო');
   await expect(places).toContainText('შენგელიას');
+  await expect(places).toContainText('კრედო');
   await expect(places).not.toContainText('ისანი');
   await expect(places).not.toContainText('კარფურ');
   await expect(places).not.toContainText('ევექს');
