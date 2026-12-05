@@ -231,6 +231,19 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--navy); outline-
 .call-fab-links[hidden] { display: none; }
 .call-fab-links a { color: #1a1120; background: #f0ebd4; border: 2px solid #1a1120; border-radius: 100px; min-height: 34px; padding: 5px 13px; font-size: 13px; line-height: 18px; text-decoration: none; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 #app.is-render .call-fab { bottom: calc(var(--bottom-safe) + 64px + var(--control-h) + 8px); }
+/* Wide render: the call circle already occupies the left margin, so the pill sits on that same row, just to its right. */
+@media (min-width: 820px) {
+  #app.is-render .places-wrap {
+    position: fixed;
+    z-index: var(--z-chrome);
+    left: calc(var(--edge) + 60px + 8px);
+    right: auto;
+    bottom: calc(var(--bottom-safe) + 64px + var(--control-h) + 8px + (60px - var(--control-h)) / 2);
+    margin: 0;
+    pointer-events: auto;
+  }
+  #app.is-render .places-wrap .places-panel { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
+}
 #layer-options { position: absolute; left: 0; bottom: calc(100% + var(--space-2)); min-width: 240px; padding: var(--space-2) var(--space-3); display: grid; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--elev-2); }
 #layer-options label { min-height: var(--control-h); display: flex; align-items: center; gap: var(--space-3); font-size: 14px; cursor: pointer; }
 #layer-options input { width: 18px; height: 18px; accent-color: var(--primary-d); }
@@ -740,10 +753,31 @@ html.boot-render footer, html.boot-render #hint { display: none !important; }
   .render-spin { left: var(--edge); right: var(--sheet-right); transform: none; justify-content: center; max-width: none; }
   .render-frame-label { max-width: 40vw; }
   #app.is-render .tools { bottom: var(--bottom-safe); }
+  /* The pill has left the header, so the render header drops that empty row. The 3D header stays three rows. */
+  #app.is-render {
+    --top-stage: calc(var(--top-safe) + 2 * var(--control-h) + 8px);
+  }
+  #app.is-render .header {
+    grid-template-areas:
+      "logo building actions"
+      "back back back";
+  }
   /* Keep the call circle off the left tower, and lift the floor-list chip off floors 6–7. */
   #app:not(.is-render) .call-fab { bottom: calc(var(--bottom-stage) + 12px); }
   #app.is-render .call-fab { left: auto; right: calc(var(--rail-right) + var(--rail-w) + 8px); bottom: calc(var(--bottom-safe) + var(--control-h) + 12px); }
   #app.is-render #render-floors { left: auto; right: calc(var(--rail-right) + var(--rail-w) + 8px); bottom: calc(var(--bottom-safe) + var(--control-h) + 12px + 68px); }
+  /* Render photos: infrastructure sits on the call button's row, at the left margin.
+     The 3D model keeps its own placement. */
+  #app.is-render .places-wrap {
+    position: fixed;
+    z-index: var(--z-chrome);
+    left: max(var(--edge), env(safe-area-inset-left));
+    right: auto;
+    bottom: calc(var(--bottom-safe) + var(--control-h) + 12px + (60px - var(--control-h)) / 2);
+    transform: none;
+    margin: 0;
+    pointer-events: auto;
+  }
   /* An open sheet covers the lower left, where the circle used to sit on დარეკვა and the about link. */
   #app:has(#apt-card:not([hidden])) .call-fab,
   #app:has(#explorer:not([hidden])) .call-fab,
