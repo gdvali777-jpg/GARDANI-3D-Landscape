@@ -35,7 +35,7 @@ On the repository, **Settings → Pages → Source** is **GitHub Actions**. Do n
 
 `public/data/apartments.json` is the Gardani catalog snapshot: project Gardani by Biograpi Living, block `GD`, 495 apartments. Prices are stored only for available apartments.
 
-There is no live catalog connection. `scripts/refresh-inventory.mjs`, `npm run refresh:inventory`, and `.github/workflows/refresh-inventory.yml` are manual-only no-ops. The workflow schedule is off. Apartment data updates arrive later as [DATA] pull requests. Do not copy an old backup over `public/data/apartments.json`.
+`scripts/refresh-inventory.mjs` reads the Gardani catalog section from Bitrix24 when `BITRIX_WEBHOOK_URL` is set. It uses list and get methods only. `.github/workflows/refresh-inventory.yml` runs that at 10:00 and 22:00 Asia/Tbilisi, Monday to Saturday, and can be started by hand with `dry_run`. A change is published only as a pull request whose single file is `public/data/apartments.json`, after UI smoke passes. Do not copy an old backup over `public/data/apartments.json`.
 
 Do not run `scripts/prep_apartments.py`, `prep_bitrix.py`, `prep_context.py`, or `prep_site.py`. They are not the Gardani data path.
 
@@ -49,7 +49,7 @@ Deep links include `?view=block&tower=GD`, `?view=floor&tower=GD&floor=16`, `?ap
 
 ```bash
 npm test                 # Playwright UI tests
-npm run test:data        # catalog checks and the disabled refresh script
+npm run test:data        # catalog checks and the Bitrix refresh rules
 npx playwright test --config=playwright.smoke.config.js
 ```
 
