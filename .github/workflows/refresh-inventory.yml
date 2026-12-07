@@ -81,10 +81,12 @@ jobs:
             --title "Refresh Gardani inventory from Bitrix" \
             --body "Automated inventory refresh. The only file in this pull request is \`public/data/apartments.json\`. UI smoke must pass before merge.")
           echo "Opened $url"
+          # A pull_request run started by this token can finish as action_required and
+          # never execute. Start UI smoke with workflow_dispatch and watch that run only.
           gh workflow run pr-smoke.yml --ref "$branch"
           run_id=""
           for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-            run_id=$(gh run list --workflow=pr-smoke.yml --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId')
+            run_id=$(gh run list --workflow=pr-smoke.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
             if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
               break
             fi
@@ -95,19 +97,6 @@ jobs:
             exit 1
           fi
           gh run watch "$run_id" --exit-status
-          conclusion=""
-          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-            conclusion=$(gh pr view "$url" --json statusCheckRollup --jq '[.statusCheckRollup[]? | select(.name == "UI smoke") | .conclusion] | first // empty')
-            if [ "$conclusion" = "SUCCESS" ]; then
-              break
-            fi
-            sleep 3
-          done
-          if [ "$conclusion" != "SUCCESS" ]; then
-            echo "UI smoke did not pass on $url (conclusion: ${conclusion:-missing}). Leaving the pull request open."
-            gh pr checks "$url" || true
-            exit 1
-          fi
           gh pr merge "$url" --squash --delete-branch
           # A merge made with the workflow token does not start other workflows, so start the deploy here.
           gh workflow run pages.yml --ref main
