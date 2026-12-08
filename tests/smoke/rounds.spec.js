@@ -132,6 +132,10 @@ test('desktop: a floor tap opens that floor and does not zoom', async ({ page },
   expect(await stage.evaluate((el) => el.style.transform)).toBe(transform);
   await clickFloor(page, '20');
   await expect(page.locator('#floor-range')).toBeHidden();
+  await page.waitForFunction(() => {
+    const s = window.__gardani?.S?.cutawayState?.();
+    return s && s.id === 'GD' && s.floor === 20 && s.apts > 0 && s.roof === false;
+  }, null, { timeout: 30000 });
   await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 20');
 });
 
@@ -213,8 +217,13 @@ test('phone render: first tap zooms a 10-floor range, second tap opens that floo
   expect(zoomed).toBeGreaterThanOrEqual(22);
   expect(zoomed).toBeLessThanOrEqual(34);
   await clickFloor(page, '35');
-  await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 35');
-  await expect(page.locator('#explorer .eyebrow')).not.toContainText('სართული 36');
+  await page.waitForFunction(() => {
+    const s = window.__gardani?.S?.cutawayState?.();
+    return s && s.id === 'GD' && s.floor === 35 && s.apts > 0 && s.roof === false;
+  }, null, { timeout: 30000 });
+  const title = await page.locator('#explorer .eyebrow').textContent();
+  expect(title).toContain('სართული 35');
+  expect(title).not.toContain('სართული 36');
 });
 
 test('phone render: a downward swipe moves the range to lower floors', async ({ page }, info) => {
@@ -849,7 +858,12 @@ test('render range: the second tap on floor 7 opens that floor', async ({ page }
       expect(eight.floor).toBe('8');
     }
     await page.mouse.click(hit.x, hit.y);
-    await expect(page.locator('#explorer .eyebrow')).toContainText('სართული 7');
+    await page.waitForFunction(() => {
+      const s = window.__gardani?.S?.cutawayState?.();
+      return s && s.floor === 7 && s.apts > 0;
+    }, null, { timeout: 30000 });
+    const title = await page.locator('#explorer .eyebrow').textContent();
+    expect(title).toContain('სართული 7');
   }
 });
 
