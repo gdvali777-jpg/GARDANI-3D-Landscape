@@ -232,7 +232,12 @@ def main():
             code = resource_code.get(item['resource_id'])
             if code is None:
                 raise SystemExit(f'missing page for resource {item["resource_id"]}')
+            # Floor 13's drawing resource is labeled one slot ahead of the plate
+            # position. Floor 5 matches code - base. Without the wrap, L13-01
+            # receives slot 15's outline and every other L13 slot shifts up by one.
             position = code - base
+            if sample_floor == 13:
+                position = ((position - 2) % 15) + 1
             if not 1 <= position <= 15:
                 raise SystemExit(f'code {code} is not on plate of floor {sample_floor}')
             outlines_px[(plate_of(sample_floor), position)] = item['pts']

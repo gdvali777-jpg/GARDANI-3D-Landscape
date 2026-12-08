@@ -471,7 +471,7 @@ test('tapping a floor-view photo opens the lightbox', async ({ page }, info) => 
   await expect(box.locator('.shot-lightbox-note')).not.toHaveText(caption);
   await box.locator('.shot-lightbox-x').click();
   await expect(box).toBeHidden();
-  await expect(page.locator('#apt-card .plan img')).toHaveCount(0);
+  await expect(page.locator('#apt-card .plan img')).toHaveAttribute('src', /\/plans\/iso\/L\d+-\d+\.webp/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   if (info.project.name === '390' || info.project.name === '360') {

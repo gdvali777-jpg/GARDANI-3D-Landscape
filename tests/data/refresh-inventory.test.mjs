@@ -36,6 +36,8 @@ test('status and price change; price only kept for available; area stays', () =>
   assert.equal(a.price_usd, 123456);
   assert.equal(a.price_per_m2_usd, Math.round((123456 / a.area_m2) * 100) / 100);
   assert.equal(a.area_m2, doc.apartments.find((x) => x.id === a.id).area_m2);
+  assert.equal(next.types.find((t) => t.key === 'L13-01').plan_3d, doc.types.find((t) => t.key === 'L13-01').plan_3d);
+  assert.deepEqual(next.types.find((t) => t.key === 'L13-01').outline, doc.types.find((t) => t.key === 'L13-01').outline);
   assert.equal(next.apartments.some((x) => x.status !== 'available' && x.price_usd != null), false);
   assert.equal(next.apartments.some((x) => x.deal_id != null || x.bitrix_id != null), false);
   assert.equal(next.meta.updated, '2030-01-01');
