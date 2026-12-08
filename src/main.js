@@ -2303,7 +2303,11 @@ function renderHooks() {
       if (!$('#filters').hidden) renderFilters();
     },
     resetFilters() { state.filters = defaultFilters(); renderExplorer(); recolor(); if (!$('#filters').hidden) renderFilters(); },
-    onFloor(id, floor) { setView('floor', { tower: id, floor }); },
+    onFloor(id, floor) {
+      setView('floor', { tower: id, floor });
+      // The render photo has no floor plate. Open the same 3D plan a floor click uses there.
+      if (renderMode) leaveRender();
+    },
     onRoof(id) { openRoof(id); },
     onSoon(id) { setView('block', { tower: id }); },
     showFloors() { $('#explorer').hidden = false; renderExplorer(); },
