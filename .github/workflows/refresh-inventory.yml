@@ -2,16 +2,27 @@ name: Refresh inventory from Bitrix
 
 # Reads apartment status and price from the Bitrix24 catalog (Gardani section).
 # When the catalog changed, opens a pull request that contains only
-# public/data/apartments.json and squash-merges it after the UI smoke check passes.
-# A direct push to main is not used: the branch ruleset requires a pull request
-# and that check. The workflow token cannot start pull_request workflows, so this
-# job starts UI smoke itself with workflow_dispatch (that event is allowed).
+# public/data/apartments.json. UI smoke runs in this workflow, on that commit,
+# via workflow_call. A pull request opened with this token starts the separate
+# pr-smoke.yml pull_request run in the action_required state, and that run never
+# executes, so it is not the gate.
+# After smoke passes on the same SHA, this workflow records a commit status
+# named "UI smoke", reads that status back from the commit, squash-merges, and
+# starts the Pages deploy. The create-status response has no commit SHA, so the
+# merge does not look for one.
 # Needs the repository secret BITRIX_WEBHOOK_URL. Without it the job does nothing.
 # The script only calls Bitrix list/get methods.
+#
+# GitHub often starts the 10:00 and 22:00 Asia/Tbilisi crons late, or not at all.
+# The extra crons are backups. A backup does nothing when a successful refresh
+# already ran in that slot's window. Monday–Saturday only. Runs cannot overlap.
 
 on:
   schedule:
-    - cron: '0 6,18 * * 1-6'   # 10:00 and 22:00 Asia/Tbilisi, Monday–Saturday
+    - cron: '0 6,18 * * 1-6'    # 10:00 and 22:00 Asia/Tbilisi
+    - cron: '20 6,18 * * 1-6'   # backup, 20 minutes later
+    - cron: '45 6,18 * * 1-6'   # backup, 45 minutes later
+    - cron: '0 8,20 * * 1-6'    # backup, 12:00 and 00:00 Asia/Tbilisi
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,6 +34,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  statuses: write
 
 concurrency:
   group: refresh-inventory
@@ -31,19 +43,40 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+      branch: ${{ steps.publish.outputs.branch }}
+      pr: ${{ steps.publish.outputs.pr }}
+      sha: ${{ steps.publish.outputs.sha }}
+      skip: ${{ steps.slot.outputs.skip }}
+      note: ${{ steps.note.outputs.note }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        id: checkout
+        uses: actions/checkout@v7
+
+      - name: Decide whether this slot still needs a refresh
+        id: slot
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/refresh-slot.sh
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        if: steps.slot.outputs.skip != 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Check data tests
+        id: tests
+        if: steps.slot.outputs.skip != 'true'
         run: node --test tests/data/*.test.mjs
 
       - name: Read Bitrix and update the data file
+        id: bitrix
+        if: steps.slot.outputs.skip != 'true'
         env:
           BITRIX_WEBHOOK_URL: ${{ secrets.BITRIX_WEBHOOK_URL }}
         run: |
@@ -53,50 +86,114 @@ jobs:
             node scripts/refresh-inventory.mjs --from-bitrix
           fi
 
-      - name: Open a pull request and merge it after UI smoke
-        if: ${{ inputs.dry_run != true }}
+      - name: Re-check data tests on the updated file
+        id: recheck
+        if: steps.slot.outputs.skip != 'true' && inputs.dry_run != true
+        run: |
+          if git diff --quiet -- public/data/apartments.json; then
+            echo "Catalog matches the site. Data tests already passed."
+          else
+            node --test tests/data/*.test.mjs
+          fi
+
+      - name: Open a pull request
+        id: publish
+        if: steps.slot.outputs.skip != 'true' && inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/refresh-publish.sh open
+
+      - name: Record the outcome
+        id: note
+        if: always()
+        env:
+          SLOT_SKIP: ${{ steps.slot.outputs.skip }}
+          SLOT_NOTE: ${{ steps.slot.outputs.note }}
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          BITRIX: ${{ steps.bitrix.outcome }}
+          RECHECK: ${{ steps.recheck.outcome }}
+          PUBLISH: ${{ steps.publish.outcome }}
+          CHANGED: ${{ steps.publish.outputs.changed }}
+          PR: ${{ steps.publish.outputs.pr }}
+          SHA: ${{ steps.publish.outputs.sha }}
+          DRY: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- public/data/apartments.json; then
-            echo "No changes in Bitrix."
-            exit 0
+          if [ "${SLOT_SKIP:-}" = "true" ]; then
+            reason=${SLOT_NOTE:-Backup slot skipped.}
+          elif [ "${CHECKOUT:-}" = "failure" ]; then
+            reason="Checkout failed. The catalog was not read."
+          elif [ "${TESTS:-}" = "failure" ]; then
+            reason="Data tests failed on the published catalog, before Bitrix was read. Nothing was published."
+          elif [ "${BITRIX:-}" = "failure" ]; then
+            reason="The catalog read failed. Nothing was published."
+          elif [ "${RECHECK:-}" = "failure" ]; then
+            reason="Data tests failed on the updated catalog. Nothing was published."
+          elif [ "${PUBLISH:-}" = "failure" ]; then
+            reason="The pull request was not opened."
+          elif [ "${CHANGED:-}" = "false" ]; then
+            reason="No catalog change. Nothing to publish."
+          elif [ "${DRY:-}" = "true" ]; then
+            reason="Dry run. No pull request."
+          elif [ "${CHANGED:-}" = "true" ]; then
+            reason="Opened ${PR:-} on ${SHA:-}."
+          else
+            reason="Refresh did not record an outcome."
           fi
-          extra=$(git status --porcelain | grep -v 'public/data/apartments.json$' || true)
-          if [ -n "$extra" ]; then
-            echo "Refusing to publish because files other than public/data/apartments.json changed:"
-            echo "$extra"
-            exit 1
-          fi
-          stamp=$(TZ=Asia/Tbilisi date +%Y-%m-%d-%H%M%S)
-          branch="inventory/${stamp}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add public/data/apartments.json
-          git commit -m "Refresh Gardani inventory from Bitrix (${stamp:0:10})"
-          git push -u origin "$branch"
-          url=$(gh pr create --base main --head "$branch" \
-            --title "Refresh Gardani inventory from Bitrix" \
-            --body "Automated inventory refresh. The only file in this pull request is \`public/data/apartments.json\`. UI smoke must pass before merge.")
-          echo "Opened $url"
-          # A pull_request run started by this token can finish as action_required and
-          # never execute. Start UI smoke with workflow_dispatch and watch that run only.
-          gh workflow run pr-smoke.yml --ref "$branch"
-          run_id=""
-          for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-            run_id=$(gh run list --workflow=pr-smoke.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
-            if [ -n "$run_id" ] && [ "$run_id" != "null" ]; then
-              break
-            fi
-            sleep 3
-          done
-          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
-            echo "UI smoke did not start for $branch"
-            exit 1
-          fi
-          gh run watch "$run_id" --exit-status
-          gh pr merge "$url" --squash --delete-branch
-          # A merge made with the workflow token does not start other workflows, so start the deploy here.
-          gh workflow run pages.yml --ref main
+          echo "note=$reason" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Gardani inventory refresh"
+            echo
+            echo "$reason"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$reason"
+
+  smoke:
+    needs: refresh
+    if: needs.refresh.result == 'success' && needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/pr-smoke.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}
+      sha: ${{ needs.refresh.outputs.sha }}
+
+  merge:
+    needs: [refresh, smoke]
+    if: needs.refresh.result == 'success' && needs.refresh.outputs.changed == 'true' && needs.smoke.result == 'success' && needs.smoke.outputs.sha == needs.refresh.outputs.sha
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Record UI smoke, merge, and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ needs.refresh.outputs.pr }}
+          EXPECTED_SHA: ${{ needs.refresh.outputs.sha }}
+          SMOKE_SHA: ${{ needs.smoke.outputs.sha }}
+          SMOKE_PASSED: '1'
+          SMOKE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/refresh-publish.sh finish
+
+  report:
+    name: Refresh result
+    needs: [refresh, smoke, merge]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Summarize
+        env:
+          NOTE: ${{ needs.refresh.outputs.note }}
+          REFRESH: ${{ needs.refresh.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          MERGE: ${{ needs.merge.result }}
+          CHANGED: ${{ needs.refresh.outputs.changed }}
+          SHA: ${{ needs.refresh.outputs.sha }}
+          PR: ${{ needs.refresh.outputs.pr }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: bash scripts/refresh-report.sh

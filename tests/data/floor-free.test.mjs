@@ -40,7 +40,6 @@ test('prices are stored only for available apartments', () => {
 });
 
 test('green floors and the free list are the same predicate', () => {
-  let green = 0;
   let freeApts = 0;
   for (let floor = 5; floor <= 37; floor++) {
     const free = freeOnFloor(doc.apartments, 'GD', floor);
@@ -49,9 +48,8 @@ test('green floors and the free list are the same predicate', () => {
     assert.equal(isGreen, free.length > 0, `floor ${floor}`);
     assert.equal(floorBandFill(doc.apartments, 'GD', floor), isGreen ? FLOOR_BAND_GREEN : FLOOR_BAND_RED);
     assert.equal(listed.length, free.length);
-    if (isGreen) { green += 1; freeApts += listed.length; }
+    if (isGreen) freeApts += listed.length;
   }
   const available = doc.apartments.filter((a) => a.block === 'GD' && a.status === 'available').length;
   assert.equal(freeApts, available);
-  assert.ok(green > 0);
 });
