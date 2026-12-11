@@ -1,8 +1,9 @@
+import { tr } from './i18n-rtl.js';
 import { PROJECT } from './project.config.js';
 
 // Gardani info card and brochure. Numbers are copied from those sources, not calculated.
 // Office (floor 4) and the semi-ground commercial space are labels only.
-const L = (ka, en, ru) => ({ ka, en, ru });
+const L = (ka, en, ru) => ({ ka, en, ru, he: tr('he', en), ar: tr('ar', en) });
 const S = (text) => L(text, text, text);
 const row = (label, lines) => ({ label, lines });
 const group = (title, rows) => ({ title, rows });

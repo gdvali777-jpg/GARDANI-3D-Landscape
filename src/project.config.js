@@ -1,3 +1,4 @@
+import { addLangs } from './i18n-rtl.js';
 // Gardani by Biograpi Living. Measurements and wording for the site live in this file.
 // Heights and counts are from the info card, the SA sheet and the sales brochure.
 // Office and commercial space are labels only: there is no unit inventory for them.
@@ -77,3 +78,5 @@ export function floorTop(floor) {
 export function isL13(floor) {
   return PROJECT.l13Floors.includes(Number(floor));
 }
+
+addLangs(PROJECT);
