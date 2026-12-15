@@ -254,7 +254,7 @@ function paintViewToggle() {
   toggle.setAttribute('aria-label', text);
   toggle.setAttribute('aria-pressed', String(to3d));
 }
-// Language menu: KA / EN / RU. The chip shows the current language; the menu lists all three.
+// Language menu. The chip shows the current language. Arabic stays out while AR_ENABLED is false.
 const langMenu = document.createElement('div');
 langMenu.id = 'lang-menu';
 langMenu.className = 'lang-menu';
