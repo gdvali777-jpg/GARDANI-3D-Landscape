@@ -1,6 +1,10 @@
 // UI strings. Georgian is primary; English is the toggle.
 // Project description texts are the official copy supplied by Biograpi Living (Nov 2026).
 import { RTL_LANGS, fromEnglish } from './i18n-rtl.js';
+
+// Arabic is off. Set this to true to put العربية back in the switcher and accept ?lang=ar.
+// The Arabic strings stay in STRINGS.ar and src/i18n-rtl.js either way.
+export const AR_ENABLED = false;
 export const STRINGS = {
   ka: {
     brandGroup: 'ბიოგრაფი ლივინგ',
@@ -351,7 +355,8 @@ export const STRINGS = {
     poiCat: { metro: 'Метро', school: 'Школа', bus: 'Остановка', health: 'Клиника', bank: 'Банк', shop: 'Супермаркет', pharmacy: 'Аптека', kinder: 'Детский сад' },
   },
 };
-export const LANGS = ['ka', 'en', 'ru', 'he', 'ar'];
+const ALL_LANGS = ['ka', 'en', 'ru', 'he', 'ar'];
+export const LANGS = AR_ENABLED ? ALL_LANGS : ALL_LANGS.filter((code) => code !== 'ar');
 export { RTL_LANGS };
 STRINGS.he = fromEnglish('he', STRINGS.en);
 STRINGS.ar = fromEnglish('ar', STRINGS.en);
@@ -362,7 +367,7 @@ export function browserLang(nav = typeof navigator === 'undefined' ? null : navi
   const first = (nav && ((nav.languages && nav.languages[0]) || nav.language)) || '';
   if (/^ru\b/i.test(first)) return 'ru';
   if (/^(he|iw)\b/i.test(first)) return 'he';
-  if (/^ar\b/i.test(first)) return 'ar';
+  if (AR_ENABLED && /^ar\b/i.test(first)) return 'ar';
   return 'ka';
 }
 function storedLang() {
