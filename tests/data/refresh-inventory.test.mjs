@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyInventory, fetchBitrixRows, aptKey, changeCounts, today } from '../../scripts/refresh-inventory.mjs';
+import { applyInventory, fetchBitrixRows, aptKey, changeCounts, today, parsePerM2, findPerM2Property } from '../../scripts/refresh-inventory.mjs';
 
 const doc = JSON.parse(readFileSync(new URL('../../public/data/apartments.json', import.meta.url), 'utf8'));
 const LABEL = { available: 'თავისუფალი', reserved: 'დაჯავშნილი', sold: 'გაყიდული', queue: 'ჯავშნის რიგი', nfs: 'NFS' };
@@ -186,11 +186,13 @@ test('Bitrix REST: Gardani section, apartments only, read-only methods', async (
     { ID: 76, NAME: 'სტატუსი', PROPERTY_TYPE: 'L' },
     { ID: 79, NAME: 'სართული', PROPERTY_TYPE: 'N' },
     { ID: 82, NAME: 'ბინის ნომერი', PROPERTY_TYPE: 'S' },
+    { ID: 85, NAME: 'ფასი მ²', PROPERTY_TYPE: 'N' },
+    { ID: 87, NAME: 'საზაფხულო ფასი მ²', PROPERTY_TYPE: 'N' },
     { ID: 90, NAME: 'ფართის ტიპი', PROPERTY_TYPE: 'L' },
   ];
   const products = [
-    { ID: 9, PRICE: '149655.00', SECTION_ID: 70, PROPERTY_76: { value: '301' }, PROPERTY_79: { value: '5' }, PROPERTY_82: { value: '1' }, PROPERTY_90: { value: '401' } },
-    { ID: 10, PRICE: '10', SECTION_ID: 70, PROPERTY_76: { value: '302' }, PROPERTY_79: { value: '1' }, PROPERTY_82: { value: '1' }, PROPERTY_90: { value: '402' } },
+    { ID: 9, PRICE: '149655.00', SECTION_ID: 70, PROPERTY_76: { value: '301' }, PROPERTY_79: { value: '5' }, PROPERTY_82: { value: '1' }, PROPERTY_85: { value: '1800|' }, PROPERTY_87: { value: '900|' }, PROPERTY_90: { value: '401' } },
+    { ID: 10, PRICE: '10', SECTION_ID: 70, PROPERTY_76: { value: '302' }, PROPERTY_79: { value: '1' }, PROPERTY_82: { value: '1' }, PROPERTY_85: { value: '1800|' }, PROPERTY_87: { value: '900|' }, PROPERTY_90: { value: '402' } },
   ];
   const fetchImpl = async (url, init) => {
     const method = url.split('/').pop().replace('.json', '');
@@ -209,8 +211,8 @@ test('Bitrix REST: Gardani section, apartments only, read-only methods', async (
     return { ok: true, json: async () => result };
   };
   const rows = await fetchBitrixRows('https://crm.biograpi.ge/rest/1/secret/', { fetchImpl });
-  assert.deepEqual(rows.map(({ floor, number, status, type, price }) => ({ floor, number, status, type, price })), [
-    { floor: '5', number: '1', status: 'თავისუფალი', type: 'ბინა', price: '149655.00' },
+  assert.deepEqual(rows.map(({ floor, number, status, type, price, perM2 }) => ({ floor, number, status, type, price, perM2 })), [
+    { floor: '5', number: '1', status: 'თავისუფალი', type: 'ბინა', price: '149655.00', perM2: 1800 },
   ]);
   assert.equal(rows.some((r) => r.bitrix_id != null || r.deal_id != null), false);
   assert.ok(calls.every((m) => /\.(list|get)$/.test(m)), `only read calls: ${calls}`);
@@ -227,4 +229,134 @@ test('half-dollar rounding is not a price change', () => {
   const { changes, errors } = applyInventory(sample, rows);
   assert.deepEqual(errors, []);
   assert.equal(changes.length, 0);
+});
+
+test('a reserved apartment that becomes available keeps the Bitrix living per-m2 price', () => {
+  const sample = fixture(2);
+  sample.apartments[0].status = 'reserved';
+  sample.apartments[0].area_m2 = 70.12;
+  delete sample.apartments[0].price_usd;
+  delete sample.apartments[0].price_per_m2_usd;
+  const rows = rowsFor(sample);
+  rows[0].status = LABEL.available;
+  rows[0].price = 126379;
+  rows[0].perM2 = '2200|';
+  const { doc: next, changes, errors } = applyInventory(sample, rows, { date: '2030-01-01', maxChange: 1 });
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 1);
+  const freed = next.apartments[0];
+  assert.equal(freed.status, 'available');
+  assert.equal(freed.price_usd, 126379);
+  assert.equal(freed.price_per_m2_usd, 2200);
+  assert.notEqual(freed.price_per_m2_usd, Math.round((126379 / 70.12) * 100) / 100);
+});
+
+test('a total-price change still stores the Bitrix living per-m2 price', () => {
+  const sample = fixture(1);
+  sample.apartments[0].area_m2 = 67.77;
+  sample.apartments[0].price_usd = 130950;
+  sample.apartments[0].price_per_m2_usd = 2355;
+  const rows = rowsFor(sample);
+  rows[0].price = 140000;
+  rows[0].perM2 = 2355;
+  const { doc: next, changes, errors } = applyInventory(sample, rows, { date: '2030-01-01' });
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 1);
+  assert.equal(next.apartments[0].price_usd, 140000);
+  assert.equal(next.apartments[0].price_per_m2_usd, 2355);
+  assert.notEqual(next.apartments[0].price_per_m2_usd, Math.round((140000 / 67.77) * 100) / 100);
+});
+
+test('a stale blended per-m2 is corrected even when status and total price are unchanged', () => {
+  const sample = fixture(1);
+  sample.apartments[0].area_m2 = 70.12;
+  sample.apartments[0].price_usd = 126379;
+  sample.apartments[0].price_per_m2_usd = 1802.32;
+  const rows = rowsFor(sample);
+  rows[0].price = 126379;
+  rows[0].perM2 = 2200;
+  const { doc: next, changes, errors } = applyInventory(sample, rows, { date: '2030-01-01' });
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 1);
+  assert.equal(next.apartments[0].price_usd, 126379);
+  assert.equal(next.apartments[0].price_per_m2_usd, 2200);
+});
+
+test('without a Bitrix per-m2 field, an unchanged available price keeps the stored living rate', () => {
+  const sample = fixture(1);
+  sample.apartments[0].price_per_m2_usd = 2200;
+  const rows = rowsFor(sample);
+  const { changes, errors, doc: next } = applyInventory(sample, rows);
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 0);
+  assert.equal(next.apartments[0].price_per_m2_usd, 2200);
+});
+
+test('without a Bitrix per-m2 field, a changed total price falls back to price divided by area', () => {
+  const sample = fixture(1);
+  sample.apartments[0].area_m2 = 70.12;
+  sample.apartments[0].price_usd = 126379;
+  sample.apartments[0].price_per_m2_usd = 2200;
+  const rows = rowsFor(sample);
+  rows[0].price = 140000;
+  const { doc: next, changes, errors } = applyInventory(sample, rows, { date: '2030-01-01' });
+  assert.deepEqual(errors, []);
+  assert.equal(changes.length, 1);
+  assert.equal(next.apartments[0].price_usd, 140000);
+  assert.equal(next.apartments[0].price_per_m2_usd, Math.round((140000 / 70.12) * 100) / 100);
+});
+
+test('parsePerM2 reads Bitrix values and findPerM2Property prefers the living field', () => {
+  assert.equal(parsePerM2('2200|'), 2200);
+  assert.equal(parsePerM2('2200|1100'), 2200);
+  assert.equal(parsePerM2({ value: '2355' }), 2355);
+  assert.equal(parsePerM2(1800), 1800);
+  assert.equal(parsePerM2(''), null);
+  const picked = findPerM2Property([
+    { ID: 87, NAME: 'საზაფხულო ფასი მ²' },
+    { ID: 85, NAME: 'ფასი მ²' },
+    { ID: 90, NAME: 'სხვა' },
+  ]);
+  assert.equal(picked.ID, 85);
+  const byName = findPerM2Property([
+    { ID: 12, NAME: 'საზაფხულო ფასი მ²' },
+    { ID: 13, NAME: 'საცხოვრებელი ფასი მ²' },
+  ]);
+  assert.equal(byName.ID, 13);
+  assert.equal(findPerM2Property([{ ID: 1, NAME: 'სტატუსი' }]), null);
+});
+
+test('Bitrix REST: a name match still reads the living per-m2 field when PROPERTY_85 is absent', async () => {
+  const props = [
+    { ID: 76, NAME: 'სტატუსი', PROPERTY_TYPE: 'L' },
+    { ID: 79, NAME: 'სართული', PROPERTY_TYPE: 'N' },
+    { ID: 82, NAME: 'ბინის ნომერი', PROPERTY_TYPE: 'S' },
+    { ID: 12, NAME: 'საზაფხულო ფასი მ²', PROPERTY_TYPE: 'N' },
+    { ID: 13, NAME: 'საცხოვრებელი ფასი მ²', PROPERTY_TYPE: 'N' },
+    { ID: 90, NAME: 'ფართის ტიპი', PROPERTY_TYPE: 'L' },
+  ];
+  const products = [
+    { ID: 9, PRICE: '149655.00', SECTION_ID: 70, PROPERTY_76: { value: '301' }, PROPERTY_79: { value: '5' }, PROPERTY_82: { value: '1' }, PROPERTY_12: { value: '900|' }, PROPERTY_13: { value: '1800|' }, PROPERTY_90: { value: '401' } },
+  ];
+  const fetchImpl = async (url, init) => {
+    const method = url.split('/').pop().replace('.json', '');
+    const body = JSON.parse(init.body);
+    let result;
+    if (method === 'crm.product.property.list') result = { result: props };
+    else if (method === 'crm.product.property.get') {
+      const values = body.id === 90
+        ? { 401: { VALUE: 'ბინა' } }
+        : { 301: { VALUE: 'თავისუფალი' } };
+      result = { result: { VALUES: values } };
+    } else if (method === 'crm.productsection.list') result = { result: [{ ID: 70, NAME: 'GARDANI' }] };
+    else if (method === 'crm.product.list') {
+      assert.ok(body.select.includes('PROPERTY_13'));
+      assert.equal(body.select.includes('PROPERTY_12'), false);
+      result = { result: products };
+    } else throw new Error(method);
+    return { ok: true, json: async () => result };
+  };
+  const rows = await fetchBitrixRows('https://crm.biograpi.ge/rest/1/secret/', { fetchImpl });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].perM2, 1800);
 });
